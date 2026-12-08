@@ -551,6 +551,14 @@
 	  { title: "Chalkdust", url: `https://chalkdustmagazine.com/` },
 	  { title: "Colimp.", url: `https://colimp.id/` },
 	  { title: "Mathematics at Dartmouth", url: `https://math.dartmouth.edu/` },
+	  { title: "Stony Brook University Mathematics Department and the Institute for Mathematical Sciences", url: `https://www.math.stonybrook.edu/` },
+	  { title: "Wolfram Demonstrations Project", url: `https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage?ResourceTypes=Demonstration` },
+	  { title: "Wolfram Cloud", url: `https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage` },
+	  { title: "Transum", url: `https://www.transum.org/` },
+	  { title: "awesome-math", url: `https://github.com/rossant/awesome-math` },
+	  { title: "123calculus.com", url: `https://www.123calculus.com/en` },
+	  { title: "The Ramanujan Machine", url: `https://ramanujanmachine.com/` },
+	  { title: "CALCULLA", url: `https://calculla.com/` },
     ];
 
     function shuffleArray(array) {
@@ -674,7 +682,8 @@
 	  'http://olimatik.blogspot.com/',
 	  'articleLinks',
 	  'stackexchange',
-	  'mathoverflow'
+	  'mathoverflow',
+	  'wikipedia'
 	];
 
 	function getRandomInt(min, max) {
@@ -741,6 +750,30 @@
 		}
 	}
 
+async function loadRandomWikipediaForSlot(slotIndex) {
+		if (typeof daftarKategori === 'undefined' || !Array.isArray(daftarKategori) || daftarKategori.length === 0) return;
+
+		let rawCat = daftarKategori[Math.floor(Math.random() * daftarKategori.length)][0];
+		try {
+			rawCat = decodeURIComponent(rawCat);
+		} catch (e) {}
+		rawCat = rawCat.replace(/^Category:/i, '');
+
+		try {
+			const data = await fetchJSON(
+				`https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:${encodeURIComponent(rawCat)}&cmnamespace=0&cmlimit=500&format=json&origin=*`
+			);
+			const members = data?.query?.categorymembers;
+			if (Array.isArray(members) && members.length > 0) {
+				const chosen = members[Math.floor(Math.random() * members.length)];
+				const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(chosen.title.replace(/ /g, '_'))}`;
+				setFooterLink(slotIndex, wikiUrl, chosen.title);
+			}
+		} catch (err) {
+			console.warn(`Artikel acak Wikipedia dari kategori "${rawCat}" gagal dimuat.`, err);
+		}
+	}
+
 	function loadFooterArticles() {
 		for (let i = 0; i < 5; i++) {
 			const pilihan = daftarweb[Math.floor(Math.random() * daftarweb.length)];
@@ -754,6 +787,8 @@
 				loadRandomStackQuestionForSlot('math', maxIdStackExchange, i);
 			} else if (pilihan === 'mathoverflow') {
 				loadRandomStackQuestionForSlot('mathoverflow.net', maxIdMathOverflow, i);
+			} else if (pilihan === 'wikipedia') {
+				loadRandomWikipediaForSlot(i);
 			} else {
 				loadBloggerPostForSlot(pilihan, i);
 			}
