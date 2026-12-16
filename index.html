@@ -1,416 +1,805 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Olimathub — Mathematics Olympiad Archive Portal</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7489040722194951" crossorigin="anonymous"></script>
+  <meta name="google-adsense-account" content="ca-pub-7489040722194951">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mathZpace - Explore the Space of Maths with Pace</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  
+  <script src="daftarKategori.js"></script>
+  <script>
+  articleLinks = [];
+  banyakArticleLinks = 4;
+  checkdone = true;
 
-    <!-- Favicon menggunakan logo icon.png -->
-    <link rel="icon" type="image/ico" href="favicon.ico">
+  while (Math.random() < 0.5 || checkdone){
+	document.write('<scr' + 'ipt src="articleLinks/articleLinks'+(1+Math.floor(Math.random()*banyakArticleLinks))+'.js"></scr' + 'ipt>');
+	checkdone = false
+  }
+  </script>
 
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pindahkan Generator Background ke HEAD agar dieksekusi SEBELUM halaman dirender -->
+  <script>
+    function getRandomHex() {
+        const letters = '0123456789ABCDEF';
+        let color = '#';
+        for (let i = 0; i < 6; i++) {
+            color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+    }
 
-    <!-- Tailwind Theme Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        paper: '#fdfbf7',
-                        ink: '#18181b',
-                        logo: {
-                            pink: '#ff477e',
-                            red: '#ef1a2d',
-                        },
-                        amber: {
-                            500: '#f59e0b',
-                            600: '#d97706',
-                        },
-                        emerald: {
-                            800: '#065f46',
-                            900: '#064e3b',
-                            950: '#022c22',
-                        }
-                    },
-                    fontFamily: {
-                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
-                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    }
+    function generateRandomGradient() {
+        let numberOfColors = 1;
+        while(Math.random() < 0.5 && numberOfColors < 5) {
+            numberOfColors++;
+        }
+
+        let generatedColors = [];
+        for(let i = 0; i < numberOfColors; i++) {
+            generatedColors.push(getRandomHex());
+        }
+
+        const gradientTypes = ['linear-gradient', 'radial-gradient', 'conic-gradient'];
+        const selectedType = gradientTypes[Math.floor(Math.random() * gradientTypes.length)];
+        
+        if (numberOfColors === 1) {
+            return generatedColors[0]; 
+        } else {
+            let randX = Math.floor(Math.random() * 101);
+            let randY = Math.floor(Math.random() * 101);
+
+            if (selectedType === 'linear-gradient') {
+                let randomAngle = Math.floor(Math.random() * 360);
+                return `linear-gradient(${randomAngle}deg, ${generatedColors.join(', ')})`;
+            } else if (selectedType === 'radial-gradient') {
+                return `radial-gradient(circle at ${randX}% ${randY}%, ${generatedColors.join(', ')})`;
+            } else if (selectedType === 'conic-gradient') {
+                let randomAngle = Math.floor(Math.random() * 360);
+                let conicColors = [...generatedColors];
+                if (Math.random() < 0.5) {
+                    conicColors.push(conicColors[0]);
                 }
+                return `conic-gradient(from ${randomAngle}deg at ${randX}% ${randY}%, ${conicColors.join(', ')})`;
             }
         }
-    </script>
+    }
 
-    <!-- Google Fonts: Playfair Display & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    // Eksekusi langsung dan suntikkan CSS ke halaman sebelum elemen body dibuat (Anti-Kedip)
+    const pageBackground = generateRandomGradient();
+    document.write(`<style>
+      body { 
+        background: ${pageBackground} !important; 
+        background-attachment: fixed !important; 
+      }
+    </style>`);
+  </script>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* TEMA: Um sonho que pode dar certo! */
+    body {
+      margin: 0;
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+    }
 
-    <!-- Custom CSS: Leitourgia Classical Theme -->
-    <style>
-        :root {
-            --bg-paper: #fdfbf7;
-            --ink-main: #18181b;
-            --logo-pink: #ff477e;
-            --logo-red: #ef1a2d;
-            --gold-liturgy: #d97706;
-        }
+    /* HEADER & NAVIGASI BARU (Transparan, Menyatu dengan Background) */
+    header {
+      background: transparent;
+      border-bottom: none; 
+      box-shadow: none; 
+      padding: 2rem 1rem; 
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-        body {
-            background-color: var(--bg-paper);
-            color: var(--ink-main);
-            background-image:
-                linear-gradient(to right, rgba(24, 24, 27, 0.025) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(24, 24, 27, 0.025) 1px, transparent 1px);
-            background-size: 28px 28px;
-        }
+    header img {
+      height: 320px; /* Ukuran Logo Besar */
+      max-width: 100%;
+      margin-bottom: 1.5rem;
+      /* Multiply menghilangkan warna putih pada background logo */
+      mix-blend-mode: multiply; 
+    }
 
-        /* Leitourgia Classical Header */
-        .leitourgia-header {
-            background: linear-gradient(180deg, #ffffff 0%, #fdfbf7 100%);
-            border-bottom: 2.5px solid var(--ink-main);
-            position: relative;
-        }
-        .leitourgia-header::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(90deg, var(--logo-pink), var(--logo-red), var(--gold-liturgy));
-        }
+    /* Menu di bawah logo */
+    .header-nav {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
 
-        /* Classic Editorial Offset Border & Shadow */
-        .border-classic {
-            border: 1.5px solid var(--ink-main);
-            box-shadow: 3.5px 3.5px 0px 0px var(--ink-main);
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-                        filter 0.2s ease,
-                        background-color 0.2s ease;
-        }
-        .border-classic:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 5.5px 5.5px 0px 0px var(--ink-main);
-        }
+    .header-nav a {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: #333;
+      text-decoration: none;
+      padding: 8px 25px;
+      border-radius: 25px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
 
-        /* Tombol Ruang OSN: Gradasi Merah (SD) -> Biru Dongker (SMP) -> Abu-abu (SMA) */
-        .btn-ruang-osn {
-            background: linear-gradient(135deg, #dc2626 0%, #1e3a8a 52%, #64748b 100%);
-            color: #ffffff;
-            border: 1.5px solid #18181b;
-            box-shadow: 3.5px 3.5px 0px 0px #18181b;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.2s ease;
-        }
-        .btn-ruang-osn:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 5.5px 5.5px 0px 0px #18181b;
-            filter: brightness(1.07);
-        }
+    .header-nav a:hover {
+      background: rgba(255, 255, 255, 0.95);
+      color: #ff477e;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
 
-        /* Tombol Ruang ONMIPA: Tema Hijau Emerald */
-        .btn-ruang-onmipa {
-            background-color: #064e3b;
-            color: #fef3c7;
-            border: 1.5px solid #022c22;
-            box-shadow: 3.5px 3.5px 0px 0px #022c22;
-            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease, color 0.2s ease;
-        }
-        .btn-ruang-onmipa:hover {
-            transform: translate(-2px, -2px);
-            box-shadow: 5.5px 5.5px 0px 0px #022c22;
-            background-color: #065f46;
-            color: #fbbf24;
-        }
+    .container {
+      display: flex;
+      flex: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
 
-        /* Classical Divider */
-        .liturgy-rule {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-        .liturgy-rule::before,
-        .liturgy-rule::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: rgba(24, 24, 27, 0.18);
-        }
+    /* SIDEBAR */
+    .sidebar {
+      width: 250px;
+      background: rgba(40, 30, 60, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: white;
+      padding: 1.5rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+    }
 
-        /* Filter Pill Active State */
-        .filter-pill.active {
-            background-color: var(--ink-main);
-            color: #ffffff;
-            border-color: var(--ink-main);
-        }
-    </style>
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar li {
+      margin-bottom: 12px;
+    }
+
+    .sidebar a {
+      text-decoration: none;
+      font-weight: 400;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      color: #ffd1dc !important;
+      transform: translateX(5px);
+    }
+
+    /* KONTEN UTAMA */
+    main {
+      flex: 1;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      align-content: start;
+    }
+
+    /* ANIMASI LOADING (Baru Ditambahkan) */
+    #loader {
+      grid-column: 1 / -1; /* Membuat loader menempati seluruh kolom */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 200px;
+      font-size: 1.5rem;
+      color: white;
+      font-weight: 600;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.5; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.5; transform: scale(0.98); }
+    }
+
+    .math-button {
+      width: 100%;
+      height: 100%;
+      min-height: 80px;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      text-shadow: 
+                -1px -1px 0 #000,  
+                 1px -1px 0 #000,
+                -1px  1px 0 #000,
+                 1px  1px 0 #000,
+                 0px  0px 4px rgba(0,0,0,0.8);
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .math-button:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    main a {
+      text-decoration: none;
+    }
+
+    /* FOOTER */
+    footer {
+      background: rgba(30, 20, 50, 0.8);
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 2rem;
+      text-align: left;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    footer ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .blog-links {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 15px;
+      border-radius: 12px;
+    }
+
+    .blog-links:empty {
+      display: none !important;
+    }
+
+    .blog-links a {
+      margin: 0.3rem 0;
+      color: #ffb7b2;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .blog-links a:hover {
+      color: #fff;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .sidebar a {
+        justify-content: center;
+      }
+      main {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      header img {
+        height: 150px;
+      }
+      .header-nav {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      .header-nav a {
+        width: 80%;
+        text-align: center;
+      }
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
-<body class="font-sans min-h-screen flex flex-col antialiased">
+<body>
+  <header>
+    <img src="mathzpace.png" alt="Logo mathZpace">
+	<p>Explore the Space of Maths with Pace-sion and Pace-tience</p>
+    <nav class="header-nav">
+      <a href="https://swrdfgd.github.io/" target="_blank">swrdfgd Hub</a>
+      <a href="https://swrdfgd.github.io/Ma3" target="_blank">Mathree</a>
+      <a href="https://swrdfgd.github.io/RuangONMIPA/" target="_blank">Ruang ONMIPA</a>
+    </nav>
+  </header>
 
-    <!-- =========================================================
-         HEADER: LOGO.PNG & CLEAN NAVIGATION
-    ========================================================== -->
-    <header class="leitourgia-header pt-9 pb-7 px-5 text-center shadow-sm">
-        <div class="max-w-4xl mx-auto">
-            <!-- Logo Utama -->
-            <div class="inline-flex items-center justify-center bg-white px-6 py-3 rounded-xl border border-zinc-200 shadow-sm mb-4">
-                <img src="logo.png" alt="Olimathub Logo" class="h-16 sm:h-20 md:h-24 w-auto mx-auto object-contain">
-            </div>
+  <div class="container">
+    <aside class="sidebar">
+      <ul>
+        <li><a href="https://swrdfgd.github.io/" target="_blank" style="color: white">swrdfgd Hub</a></li>
+		<li><a href="https://swrdfgd.github.io/KiankoLand/" target="_blank" style="color: white">Kianko Land</a></li>
+        <li><a href="https://swrdfgd.github.io/LandOfKnowledge/" target="_blank" style="color: white"><img src="https://swrdfgd.github.io/knowg64.png" alt="Logo" style="height: 1.2em; width: auto; vertical-align: -0.2em; display: inline-block; margin-right: 8px;">Land of Knowledge</a></li>
+        <li><a href="https://swrdfgd.github.io/LandOfKindness/" target="_blank" style="color: white"><img src="https://swrdfgd.github.io/kindg64.png" alt="Logo" style="height: 1.2em; width: auto; vertical-align: -0.2em; display: inline-block; margin-right: 8px;">Land of Kindness</a></li>
+        <li><a href="https://swrdfgd.github.io/LandOfFreedom/" target="_blank" style="color: white"><img src="https://swrdfgd.github.io/freeg64.png" alt="Logo" style="height: 1.2em; width: auto; vertical-align: -0.2em; display: inline-block; margin-right: 8px;">Land of Freedom</a></li>
+		<!--<li><a href="videopembelajaranmatdas/index.html" style="color: white">Fundamental Maths</a></li>
+		<li><a href="persiapankompetisi/index.html" style="color: white">Competitive Maths</a></li>
+		<li><a href="recreationalmath/index.html" style="color: white">Recreational Maths</a></li>
+		<li><a href="mathresearch/index.html" style="color: white">Math Research</a></li>
+		<li><a href="appliedmath/index.html" style="color: white">Applied Maths</a></li>-->
+		<li><a href="https://makh-log.blogspot.com/" target="_blank" style="color: white">MakhLog - Catatan Makhluk</a></li>
+      </ul>
+	  <div class="iklanan" data-format="vertikal" style="display: flex; justify-content: center; align-items: center; margin: 20px auto; max-width: 100%; overflow: hidden;"></div>
+    </aside>
 
-            <h1 class="sr-only">Olimathub</h1>
-            <p class="font-serif text-base sm:text-lg text-zinc-700 max-w-xl mx-auto italic">
-                Portal of National &amp; International Mathematics Olympiad Archives
-            </p>
+    <main id="main-content">
+      <!-- Element loading awal yang akan hilang setelah API selesai dimuat -->
+      <div id="loader">Loading. Be pace-ient, please. Thank you...</div>
+	</main>
+  </div>
+	
+  <div class="iklanan" data-format="horizontal" style="display: flex; justify-content: center; align-items: center; margin: 20px auto; max-width: 100%; overflow: hidden;"></div>
+  <script src="https://swrdfgd.github.io/iklanan.js"></script>
+  
+  <footer>
+	<ul>
+      <li class="blog-links" id="blog-links0"></li>
+	  <li class="blog-links" id="blog-links1"></li>
+	  <li class="blog-links" id="blog-links2"></li>
+	  <li class="blog-links" id="blog-links3"></li>
+	  <li class="blog-links" id="blog-links4"></li>
+	</ul>
+  </footer>
 
-            <!-- Ornamen Klasik -->
-            <div class="mt-4 flex justify-center items-center opacity-75">
-                <div class="w-12 h-px bg-zinc-400"></div>
-                <div class="mx-2.5 text-amber-600 font-serif text-xl select-none">❧</div>
-                <div class="w-12 h-px bg-zinc-400"></div>
-            </div>
+  <script>
+	function padNumber(num, m) {
+	  let str = num.toString();
+	  while (str.length < m) {
+		str = '0' + str;
+	  }
+	  return str;
+	}
+	
+	function decodeHtmlEntities(str) {
+	  const txt = document.createElement("textarea");
+	  txt.innerHTML = str;
+	  return txt.value;
+	}
+	
+	async function fetchJSON(url) {
+		const res = await fetch(url);
+		if (!res.ok) throw new Error("Network error");
+		return res.json();
+	}
+	
+	// Deklarasi Variabel Global untuk ID StackExchange
+	var maxIdStackExchange = 5135896;
+	var maxIdMathOverflow = 511068;
 
-            <!-- Navigasi Ringkas -->
-            <nav class="mt-4 pt-4 border-t border-zinc-200/80">
-                <ul class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-zinc-700">
-                    <li><a href="#indonesia-section" class="hover:text-logo-red transition-colors">Indonesia</a></li>
-                    <li><a href="#international-section" class="hover:text-logo-pink transition-colors">International</a></li>
-                    <li><a href="https://swrdfgd.github.io/" target="_blank" rel="noopener" class="hover:text-amber-600 transition-colors">swrdfgd Hub</a></li>
-                    <li><a href="https://swrdfgd.github.io/mathZpace/" target="_blank" rel="noopener" class="hover:text-amber-600 transition-colors">mathZpace</a></li>
-                    <li><a href="https://swrdfgd.github.io/Ma3/" target="_blank" rel="noopener" class="hover:text-amber-600 transition-colors">Mathree</a></li>
-                    <li><a href="https://artofproblemsolving.com/wiki/index.php?title=Special:Random" target="_blank" rel="noopener" class="hover:text-amber-600 transition-colors">Art of Problem Solving</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+	async function getLatestQuestion() {
+	  try {
+		newestData = await fetchJSON(
+				`https://api.stackexchange.com/2.3/questions?order=desc&sort=creation&site=math&pagesize=1`
+			);
+			if (!newestData.items.length) {
+				throw new Error("No questions on this site");
+			}
+			else{
+				maxIdStackExchange = newestData.items[0].question_id;
+			}
+				
+		newestData = await fetchJSON(
+				`https://api.stackexchange.com/2.3/questions?order=desc&sort=creation&site=mathoverflow.net&pagesize=1`
+			);
+			if (!newestData.items.length) {
+				throw new Error("No questions on this site");
+			}
+			else{
+				maxIdMathOverflow = newestData.items[0].question_id;	 
+			}
+	  } catch (err) {
+		  console.warn("Gagal mengambil data terbaru dari StackExchange API, menggunakan data fallback.", err);
+	  }
+	}
+	
+    const mathLinks = [
+      { title: "Khan Academy", url: "https://www.khanacademy.org/math" },
+      { title: "IDEAS", url: "https://ideas.repec.org/" },
+      { title: "Brilliant", url: "https://brilliant.org" },
+      { title: "Desmos", url: "https://www.desmos.com" },
+      { title: "Wolfram Alpha", url: "https://www.wolframalpha.com" },
+      { title: "Art of Problem Solving", url: "https://artofproblemsolving.com/wiki/index.php/Special:Random" },
+      { title: "Stack Exchange Mathematics", url: `https://math.stackexchange.com/questions/${1+Math.floor(Math.random()*maxIdStackExchange)}` },
+      { title: "MathOverflow", url: `https://mathoverflow.net/questions/${1+Math.floor(Math.random()*maxIdMathOverflow)}` },
+      { title: "GeoGebra", url: "https://www.geogebra.org" },
+      { title: "MIT OpenCourseWare", url: "https://ocw.mit.edu" },
+	  { title: "Mathsolar", url: `https://www.mathsolar.com/posting/${1+Math.floor(Math.random()*10571)}` },
+	  { title: "Random Math Keywords", url: `https://swrdfgd.github.io/MathKeywords/` },
+	  { title: "Random Math Videos", url: `https://swrdfgd.github.io/RandomMathVideos/` },
+	  { title: "Trivial Math Practice", url: `https://amctrivial.com/` },
+	  { title: "Scribd", url: `https://www.scribd.com/doc/${1+Math.floor(Math.random()*901441089)}` },
+	  { title: "Wikipedia", url: `https://en.wikipedia.org/wiki/Special:RandomInCategory?wpcategory=${daftarKategori[Math.floor(Math.random() * daftarKategori.length)][0]}` },
+	  { title: "ProofWiki", url: `https://proofwiki.org/wiki/Special:Random` },
+	  { title: "Encyclopedia of Mathematics", url: `https://encyclopediaofmath.org/wiki/Special:Random` },
+	  { title: "HAL Open Science", url: `https://hal.science/hal-${padNumber(1+Math.floor(Math.random()*5138794),8)}` },
+	  { title: "EUDML", url: `https://eudml.org/doc/${1+Math.floor(Math.random()*64744)}` },
+	  { title: "JFMA", url: `https://ejournal2.undip.ac.id/index.php/jfma/index` },
+	  { title: "MIT Mathematics", url: `https://math.mit.edu/` },
+	  { title: "Alexander Postnikov", url: `https://math.mit.edu/~apost/` },
+	  { title: "UC Santa Barbara Department of Mathematics", url: `https://www.math.ucsb.edu/` },
+	  { title: "Partial Differential Equations", url: `https://web.math.ucsb.edu/~grigoryan/124A/lecs/` },
+	  { title: "Graph Sketcher", url: `https://swrdfgd.github.io/GraphSketcher/` },
+	  { title: "Project Euclid", url: `https://projecteuclid.org/` },
+	  { title: "MATHunesa", url: `https://ejournal.unesa.ac.id/index.php/mathunesa/` },
+	  { title: "proofficial.id", url: `https://proofficial.id/` },
+	  { title: "Discord Rizmath", url: `https://discord.gg/awACQbWW8b` },
+	  { title: "Paper Models of Polyhedra", url: `https://polyhedra.net/` },
+	  { title: "Arxiv", url: `https://arxiv.org/` },
+	  { title: "Random Arxiv Article", url: `https://ar5iv.labs.arxiv.org/feeling_lucky` },
+	  { title: "The Stacks project", url: `https://stacks.math.columbia.edu/` },
+	  { title: "Number Theory Web", url: `http://www.numbertheory.org/` },
+	  { title: "Online Encyclopedia of Integer Sequences", url: `https://oeis.org/A${padNumber(1+Math.floor(Math.random()*999999),6)}` },
+	  { title: "NIST Digital Library of Mathematical Functions", url: `https://dlmf.nist.gov/` },
+	  { title: "Database of Ring Theory", url: `https://ringtheory.herokuapp.com/` },
+	  { title: "π-Base", url: `https://topology.pi-base.org/` },
+	  { title: "CatDat", url: `https://catdat.app/` },
+	  { title: "MathBases", url: `https://mathbases.org/` },
+	  { title: "Groupprops", url: `https://groupprops.subwiki.org/wiki/special:random` },
+	  { title: "Math Counterexamples", url: `https://www.mathcounterexamples.net/` },
+	  { title: "nLab", url: `https://ncatlab.org/nlab/show/HomePage` },
+	  { title: "Database for Number Fields", url: `http://galoisdb.math.upb.de/home` },
+	  { title: "Database of Local Fields", url: `https://math.la.asu.edu/~jj/localfields/` },
+	  { title: "Class Group Database", url: `https://service.mathematik.uni-kl.de/~numberfieldtables/index.html` },
+	  { title: "LMFDB", url: `https://www.lmfdb.org/` },
+	  { title: "Kerodon", url: `https://kerodon.net/` },
+	  { title: "Encyclopedia of Triangle Centers", url: `https://faculty.evansville.edu/ck6/encyclopedia/ETC.html` },
+	  { title: "Wolfram MathWorld", url: `https://mathworld.wolfram.com/cgi-bin/random.cgi` },
+	  { title: "Open Problem Garden", url: `http://www.openproblemgarden.org/` },
+	  { title: "The Knot Atlas", url: `https://katlas.org/wiki/Special:Random` },
+	  { title: "Univariate Distribution Relationships", url: `https://www.math.wm.edu/%7Eleemis/chart/UDR/UDR.html` },
+	  { title: "Algebra Homework Help", url: `https://www.algebra.com/` },
+	  { title: "MathTV", url: `https://www.mathtv.com/` },
+	  { title: "MADHAVA MATHEMATICS COMPETITION", url: `https://www.madhavacompetition.in/OldQuestionPapers.aspx` },
+	  { title: "Kuadran", url: `https://kuadran.co/` },
+	  { title: "SoalOSN", url: `https://www.soalosn.com/` },
+	  { title: "Blog KoMa", url: `https://www.konsep-matematika.com/` },
+	  { title: "Bermatematika", url: `https://bermatematika.net/` },
+	  { title: "morfID", url: `https://morfidmath.wordpress.com/` },
+	  { title: "mathcyber1997", url: `https://mathcyber1997.com/` },
+	  { title: "Animath", url: `https://animathid.wordpress.com/` },
+	  { title: "Blog Matematika Pak Satria", url: `https://ariaturns.wordpress.com/` },
+	  { title: "Tanya Khovanova's Math Blog", url: `https://blog.tanyakhovanova.com/` },
+	  { title: "Maths Blog", url: `https://mathsblog.co.uk/` },
+	  { title: "Math with Bad Drawings", url: `https://mathwithbaddrawings.com/` },
+	  { title: "Stephen Wolfram Writings", url: `https://writings.stephenwolfram.com/` },
+	  { title: "What's new", url: `https://terrytao.wordpress.com/` },
+	  { title: "Math ∩ Programming", url: `https://www.jeremykun.com/` },
+	  { title: "Theorem of the Day", url: `https://www.theoremoftheday.org/` },
+	  { title: "Math Only Math", url: `https://www.math-only-math.com/` },
+	  { title: "Math Geek Mama", url: `https://mathgeekmama.com/` },
+	  { title: "YUMMYMATH", url: `https://www.yummymath.com/` },
+	  { title: "Cambridge Mathematics", url: `https://www.cambridgemaths.org/` },
+	  { title: "dy/dan", url: `https://blog.mrmeyer.com/` },
+	  { title: "Math Doubts", url: `https://www.mathdoubts.com/` },
+	  { title: "Mathfour", url: `https://mathfour.com/` },
+	  { title: "The Learning Lab", url: `https://deanofmath.wordpress.com/` },
+	  { title: "ThatsMaths", url: `https://thatsmaths.com/` },
+	  { title: "Flying Colours Maths", url: `https://www.flyingcoloursmaths.co.uk/` },
+	  { title: "Gowers's Weblog", url: `https://gowers.wordpress.com/` },
+	  { title: "Math.net", url: `https://www.math.net/` },
+	  { title: "Cool Math", url: `https://www.coolmath.com/` },
+	  { title: "CALCULUS.ORG", url: `http://calculus.org/` },
+	  { title: "Open Resource Math Texts", url: `https://math.oit.edu/~watermang/texts.html` },
+	  { title: "Stitz Zeager Open Source Mathematics", url: `https://www.stitz-zeager.com/` },
+	  { title: "Understanding Linear Algebra", url: `https://understandinglinearalgebra.org/home.html` },
+	  { title: "Interactive Linear Algebra", url: `https://textbooks.math.gatech.edu/ila/ila.pdf` },
+	  { title: "r/learnmath", url: `https://www.reddit.com/r/learnmath/` },
+	  { title: "MacTutor", url: `https://mathshistory.st-andrews.ac.uk/` },
+	  { title: "Number Wonder", url: `https://www.numberwonder.co.uk/` },
+	  { title: "Scratch", url: `https://scratch.mit.edu/` },
+	  { title: "Jaap's Scratch Pad", url: `https://www.jaapsch.net/` },
+	  { title: "Polyominoes", url: `https://polyominoes.co.uk/` },
+	  { title: "Gamepuzzles", url: `https://gamepuzzles.com/` },
+	  { title: "Cut the Knot", url: `https://www.cut-the-knot.org/` },
+	  { title: "Mathematische Basteleien", url: `https://www.mathematische-basteleien.de/` },
+	  { title: "Columbus State Calculus Contest Archive", url: `columbusstatecalculuscontest/index.html` },
+	  { title: "Lists of Maths Subreddit", url: `mathsubreddit/index.html` },
+	  { title: "Ilia Smilga Homepage", url: `https://www.normalesup.org/~smilga/index.html` },
+	  { title: "Singapore International Mathematical Olympiad (SIMO) Home Page (Wayback Machine)", url: `https://web.archive.org/web/20250422133100/https://sms.math.nus.edu.sg/Simo/Simo.htm` },
+	  { title: "Mathepower", url: `https://www.mathepower.com/en/index.php` },
+	  { title: "Allmath", url: `https://www.allmath.com/` },
+	  { title: "Omni Calculator", url: `https://www.omnicalculator.com/` },
+	  { title: "MathCelebrity.ai", url: `https://www.mathcelebrity.com/` },
+	  { title: "MAD for MATH", url: `https://madformath.com/` },
+	  { title: "Math Warehouse", url: `https://www.mathwarehouse.com/` },
+	  { title: "Questonauts", url: `https://questonautsworld.com/` },
+	  { title: "Terence Tao's HomePage", url: `https://teorth.github.io/tao-web/index.html` },
+	  { title: "mathShion", url: `https://mathshion.com/` },
+	  { title: "Po-Shen Loh", url: `https://poshenloh.com/` },
+	  { title: "ChaosBook.org", url: `https://chaosbook.org/` },
+	  { title: "onmipa.filzabuana.id", url: `https://onmipa.filzabuana.id/` },
+	  { title: "Androma", url: `https://androma.org/random` },
+	  { title: "ResearchGate", url: `https://www.researchgate.net/` },
+	  { title: "STEM and Music", url: `https://stemandmusic.in/` },
+	  { title: "Chalkdust", url: `https://chalkdustmagazine.com/` },
+	  { title: "Colimp.", url: `https://colimp.id/` },
+	  { title: "Mathematics at Dartmouth", url: `https://math.dartmouth.edu/` },
+	  { title: "Stony Brook University Mathematics Department and the Institute for Mathematical Sciences", url: `https://www.math.stonybrook.edu/` },
+	  { title: "Wolfram Demonstrations Project", url: `https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage?ResourceTypes=Demonstration` },
+	  { title: "Wolfram Cloud", url: `https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage` },
+	  { title: "Transum", url: `https://www.transum.org/` },
+	  { title: "awesome-math", url: `https://github.com/rossant/awesome-math` },
+	  { title: "123calculus.com", url: `https://www.123calculus.com/en` },
+	  { title: "The Ramanujan Machine", url: `https://ramanujanmachine.com/` },
+	  { title: "CALCULLA", url: `https://calculla.com/` },
+	  { title: "Daily Integral", url: `https://dailyintegral.com/` },
+	  { title: "Think Academy", url: `https://www.thethinkacademy.com/` },
+	  { title: "Ivy League Education Center", url: `https://ivyleaguecenter.org/` },
+	  { title: "Random Math Wiki", url: `https://wiki.randommath.com/` },
+	  { title: "Random Math", url: `https://randommath.com/` },
+    ];
 
-    <!-- =========================================================
-         MAIN CONTENT
-    ========================================================== -->
-    <main class="flex-grow max-w-4xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8">
+    function shuffleArray(array) {
+	  const newArray = [...array];
+	  for (let i = newArray.length - 1; i > 0; i--) {
+		const j = Math.floor(Math.random() * (i + 1));
+		[newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+	  }
+	  return newArray;
+	}
+	
+	function newLinkGen(title, index){
+		if (title == 'Mathsolar'){
+			if (Math.random() < 0.5){
+				document.getElementById(`math-button-${index + 1}`).href = `https://www.mathsolar.com/posting/${1+Math.floor(Math.random()*10571)}`;
+			}
+			else {
+				document.getElementById(`math-button-${index + 1}`).href = `https://www.mathsolar.com/materi/${1+Math.floor(Math.random()*310)}`;
+			}
+			return
+		}
+		if (title == 'Stack Exchange Mathematics'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://math.stackexchange.com/questions/${1+Math.floor(Math.random()*maxIdStackExchange)}`;
+			return
+		}
+		if (title == 'MathOverflow'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://mathoverflow.net/questions/${1+Math.floor(Math.random()*maxIdMathOverflow)}`;
+			return
+		}
+		if (title == 'Scribd'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://www.scribd.com/doc/${1+Math.floor(Math.random()*901441089)}`;
+			return
+		}
+		if (title == 'Wikipedia'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://en.wikipedia.org/wiki/Special:RandomInCategory?wpcategory=${daftarKategori[Math.floor(Math.random() * daftarKategori.length)][0]}`;
+			return
+		}
+		if (title == 'HAL Open Science'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://hal.science/hal-${padNumber(1+Math.floor(Math.random()*5138794),8)}`;
+			return
+		}
+		if (title == 'EUDML'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://eudml.org/doc/${1+Math.floor(Math.random()*64744)}`;
+			return
+		}
+		if (title == 'Online Encyclopedia of Integer Sequences'){
+			document.getElementById(`math-button-${index + 1}`).href = `https://oeis.org/A${padNumber(1+Math.floor(Math.random()*999999),6)}`;
+			return
+		}
+	}
+	
+	buttonList = [];
+    function generateButtons() {
+      const shuffledLinks = shuffleArray([...mathLinks]);
+      const mainContent = document.getElementById("main-content");
+      
+      shuffledLinks.slice(0, 12).forEach((link, index) => {
+        const anchor = document.createElement("a");
+        anchor.href = link.url;
+        anchor.target = "_blank";
+        anchor.id = `math-button-${index + 1}`;
 
-        <!-- Compact Search & Filter Bar -->
-        <section aria-label="Archive Filter" class="bg-white p-3.5 rounded-lg border border-zinc-300 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-            <div class="relative flex-grow">
-                <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
-                </svg>
-                <input
-                    type="text"
-                    id="search-input"
-                    placeholder="Search olympiad or test (e.g., OSN, ONMIPA, IMO, IMC)..."
-                    class="w-full pl-10 pr-3.5 py-2 text-sm bg-paper border border-zinc-300 rounded-md focus:outline-none focus:border-ink transition-colors"
-                />
-            </div>
+        const btn = document.createElement("button");
+        btn.textContent = link.title;
+        btn.className = "math-button";
+		btn.id = `math-btn-${index + 1}`;
+        btn.style.background = generateRandomGradient(); 
+		btn.onclick = () => newLinkGen(link.title, index);
+		buttonList.push(btn)
 
-            <div class="flex gap-1.5 text-xs font-medium shrink-0" id="filter-buttons">
-                <button data-filter="all" class="filter-pill active px-3 py-2 rounded-md border border-zinc-300 transition-colors">All</button>
-                <button data-filter="indonesia" class="filter-pill px-3 py-2 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 transition-colors">Indonesia</button>
-                <button data-filter="international" class="filter-pill px-3 py-2 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 transition-colors">International</button>
-            </div>
-        </section>
+        anchor.appendChild(btn);
+        mainContent.appendChild(anchor);
+      });
+	  
+	  for (const btn in buttonList) {
+		buttonList[btn].onclick();
+	  }
+    }
 
-        <!-- =========================================================
-             SECTION 1: INDONESIA OLYMPIADS (COMPACT & BUTTON-ONLY)
-        ========================================================== -->
-        <section id="indonesia-section" class="bg-white rounded-lg border border-zinc-300 overflow-hidden shadow-sm">
-            <!-- Garis Tipis Merah Putih -->
-            <div class="h-1.5 w-full flex">
-                <div class="w-1/2 bg-[#ce1126]"></div>
-                <div class="w-1/2 bg-white border-b border-zinc-200"></div>
-            </div>
+    // Ubah window.onload menjadi fungsi async agar sinkron dan menunggu loading API
+    window.onload = async () => {
+      // Tunggu hingga permintaan StackExchange API selesai ditarik sepenuhnya
+      await getLatestQuestion();
 
-            <div class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <!-- Bendera Merah Putih + Judul Ringkas -->
-                <div class="flex items-center gap-3.5">
-                    <div class="shrink-0 rounded overflow-hidden border border-zinc-400 shadow-xs" title="Indonesia">
-                        <svg width="42" height="28" viewBox="0 0 42 28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flag of Indonesia">
-                            <rect width="42" height="14" y="0" fill="#ce1126" />
-                            <rect width="42" height="14" y="14" fill="#ffffff" />
-                        </svg>
-                    </div>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink leading-tight">
-                        Mathematics Olympiads in Indonesia
-                    </h2>
-                </div>
+      // Kosongkan bagian 'loader' karena API sudah selesai dimuat
+      const mainContent = document.getElementById("main-content");
+      mainContent.innerHTML = '';
+      
+      // Jalankan fungsi pengacak tombol & link
+      generateButtons();
 
-                <!-- Dua Tombol Utama: Ruang OSN (Gradasi) & Ruang ONMIPA (Hijau) -->
-                <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    <a href="https://swrdfgd.github.io/RuangOSN"
-                       target="_blank"
-                       data-category="indonesia"
-                       data-keywords="ruang osn indonesia sd smp sma olimpiade sains nasional matematika"
-                       class="btn-ruang-osn px-5 py-2.5 rounded-md font-serif font-bold text-sm sm:text-base inline-flex items-center gap-2 tracking-wide">
-                        <span>Ruang OSN</span>
-                        <svg class="w-4 h-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                        </svg>
-                    </a>
+      // Muat 5 item acak di footer dari pool gabungan (blog, articleLinks, MSE, MO)
+      loadFooterArticles();
+      
+      // Hapus list elemen blog yang tidak termuat setelah 3 detik
+      setTimeout(() => {
+          document.querySelectorAll('.blog-links').forEach(el => {
+              if (el.innerHTML.trim() === '') {
+                  el.style.display = 'none';
+              }
+          });
+      }, 3000); 
+    };
+  </script>
+  
+  <script>
+	const daftarweb = [
+	  'https://pak-anang.blogspot.com/',
+	  'https://www.defantri.com/',
+	  'https://www.folderosn.com/',
+	  'https://pronouncemath.blogspot.com/',
+	  'https://www.bank-soal.id/',
+	  'https://melajah-matematika.blogspot.com/',
+	  'https://ahmadisroil.blogspot.com/',
+	  'https://www.catatanmatematika.com/',
+	  'https://mathsedideas.blogspot.com/',
+	  'https://www.openalgebra.com/',
+	  'https://www.trigcheatsheet.com/',
+	  'https://maths-obsession.blogspot.com/',
+	  'https://hasbiansyah-cahyadi.blogspot.com/',
+	  'http://olimatik.blogspot.com/',
+	  'articleLinks',
+	  'stackexchange',
+	  'mathoverflow',
+	  'wikipedia'
+	];
 
-                    <a href="https://swrdfgd.github.io/RuangONMIPA/"
-                       target="_blank"
-                       data-category="indonesia"
-                       data-keywords="ruang onmipa indonesia university wilayah nasional matematika"
-                       class="btn-ruang-onmipa px-5 py-2.5 rounded-md font-serif font-bold text-sm sm:text-base inline-flex items-center gap-2 tracking-wide">
-                        <span>Ruang ONMIPA</span>
-                        <svg class="w-4 h-4 opacity-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </section>
+	function getRandomInt(min, max) {
+		return Math.floor(Math.random() * (max - min + 1)) + min;
+	}
 
-        <!-- Classical Separator -->
-        <div class="liturgy-rule text-zinc-400 font-serif text-base select-none">
-            <span>&there4;</span>
-        </div>
+	function setFooterLink(slotIndex, href, title) {
+		const ct = document.getElementById('blog-links' + slotIndex);
+		if (!ct || !href || !title) return;
+		const anchor = document.createElement('a');
+		anchor.href = href;
+		anchor.target = '_blank';
+		anchor.textContent = title;
+		ct.innerHTML = '';
+		ct.appendChild(anchor);
+	}
 
-        <!-- =========================================================
-             SECTION 2: INTERNATIONAL OLYMPIADS & TESTS
-        ========================================================== -->
-        <section id="international-section" class="space-y-4">
-            <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink">
-                International Olympiads &amp; Mathematics Tests
-            </h2>
+	function appendJsonpScript(src) {
+		const script = document.createElement('script');
+		script.src = src;
+		document.body.appendChild(script);
+	}
 
-            <!-- Dynamic Grid Populated via JavaScript -->
-            <div id="international-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Cards inserted by script below -->
-            </div>
-        </section>
+	function loadBloggerPostForSlot(blogUrl, slotIndex) {
+		const maxResults = 1;
+		const initCbName = `arlinaCb_${slotIndex}`;
+		const postCbName = `randomPostCb_${slotIndex}`;
 
-    </main>
+		window[postCbName] = function(json) {
+			if (!json || !json.feed || !json.feed.entry || !json.feed.entry.length) return;
+			const entry = shuffleArray(json.feed.entry);
+			let link = '#';
+			for (let j = 0; j < entry[0].link.length; j++) {
+				if (entry[0].link[j].rel === 'alternate') {
+					link = entry[0].link[j].href;
+				}
+			}
+			setFooterLink(slotIndex, link, entry[0].title.$t);
+		};
 
-    <!-- =========================================================
-         FOOTER
-    ========================================================== -->
-    <footer class="bg-ink text-zinc-400 py-7 px-6 mt-12 border-t-3 border-logo-pink text-center">
-        <div class="max-w-4xl mx-auto">
-            <p class="font-serif text-base text-white font-semibold tracking-wide">
-                Olimathub <span class="text-logo-pink font-mono text-xs font-normal">(O\lim@hub)</span>
-            </p>
-            <p class="text-xs text-zinc-400 mt-1">
-                Mathematics Olympiad Archive Portal
-            </p>
-        </div>
-    </footer>
+		window[initCbName] = function(json) {
+			if (!json || !json.feed || !json.feed.openSearch$totalResults) return;
+			const total = parseInt(json.feed.openSearch$totalResults.$t, 10);
+			if (isNaN(total) || total < maxResults) return;
+			const startIndex = getRandomInt(1, total - maxResults + 1);
+			appendJsonpScript(`${blogUrl}/feeds/posts/summary?alt=json-in-script&orderby=updated&start-index=${startIndex}&max-results=${maxResults}&callback=${postCbName}`);
+		};
 
-    <!-- =========================================================
-         PORTAL DATA & INTERACTIVITY SCRIPT
-    ========================================================== -->
-    <script>
-        /**
-         * =========================================================================
-         * INTERNATIONAL OLYMPIAD & TEST LINKS
-         * Tambahkan objek baru ke dalam array `dbInternational` di bawah ini:
-         * =========================================================================
-         */
-        const dbInternational = [
-            {
-                title: "IMC Archive",
-                subtitle: "International Mathematics Competition for University Students",
-                link: "https://www.imc-math.org.uk/?item=archive",
-                accent: "#ff477e"
-            },
-            {
-                title: "IMO Official Archive",
-                subtitle: "International Mathematical Olympiad",
-                link: "https://www.imo-official.org/problems.aspx",
-                accent: "#ef1a2d"
-            },
-            {
-                title: "HMMT Official Archive",
-                subtitle: "Harvard-MIT Mathematics Tournament",
-                link: "https://www.hmmt.org/www/archive/problems",
-                accent: "#307c21"
-            }
-        ];
+		appendJsonpScript(`${blogUrl}/feeds/posts/summary?alt=json-in-script&max-results=0&callback=${initCbName}`);
+	}
 
-        // Render International Cards (Clean & Compact)
-        function renderInternationalCards() {
-            const grid = document.getElementById('international-grid');
-            grid.innerHTML = dbInternational.map(item => `
-                <a href="${item.link}"
-                   target="_blank"
-                   rel="noopener"
-                   data-category="international"
-                   data-keywords="${(item.title + ' ' + item.subtitle).toLowerCase()}"
-                   class="border-classic bg-white rounded-lg overflow-hidden flex flex-col justify-between group">
-                    <div>
-                        <div class="h-1.5 w-full" style="background-color: ${item.accent};"></div>
-                        <div class="p-4">
-                            <div class="flex items-start justify-between gap-2">
-                                <h3 class="font-serif text-lg font-bold text-ink group-hover:text-logo-red transition-colors">
-                                    ${item.title}
-                                </h3>
-                                <svg class="w-4 h-4 text-zinc-400 group-hover:text-ink shrink-0 mt-1 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                </svg>
-                            </div>
-                            <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">
-                                ${item.subtitle}
-                            </p>
-                        </div>
-                    </div>
-                </a>
-            `).join('');
-        }
+	async function loadRandomStackQuestionForSlot(site, maxId, slotIndex) {
+		const randomId = 1 + Math.floor(Math.random() * maxId);
+		try {
+			const data = await fetchJSON(
+				`https://api.stackexchange.com/2.3/questions/${randomId}?site=${site}`
+			);
+			if (data.items && data.items.length > 0) {
+				const question = data.items[0];
+				setFooterLink(slotIndex, question.link, decodeHtmlEntities(question.title));
+			}
+		} catch (err) {
+			console.warn(`Pertanyaan acak ${site} ID ${randomId} tidak valid atau gagal dimuat.`, err);
+		}
+	}
 
-        // Search & Category Filtering
-        function setupFilters() {
-            const searchInput = document.getElementById('search-input');
-            const filterBtns = document.querySelectorAll('.filter-pill');
-            let currentFilter = 'all';
+async function loadRandomWikipediaForSlot(slotIndex) {
+		if (typeof daftarKategori === 'undefined' || !Array.isArray(daftarKategori) || daftarKategori.length === 0) return;
 
-            function applyFilters() {
-                const query = searchInput.value.trim().toLowerCase();
-                const items = document.querySelectorAll('[data-category]');
-                const idSection = document.getElementById('indonesia-section');
-                const intlSection = document.getElementById('international-section');
+		let rawCat = daftarKategori[Math.floor(Math.random() * daftarKategori.length)][0];
+		try {
+			rawCat = decodeURIComponent(rawCat);
+		} catch (e) {}
+		rawCat = rawCat.replace(/^Category:/i, '');
 
-                let visibleIndonesia = 0;
-                let visibleInternational = 0;
+		try {
+			const data = await fetchJSON(
+				`https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:${encodeURIComponent(rawCat)}&cmnamespace=0&cmlimit=500&format=json&origin=*`
+			);
+			const members = data?.query?.categorymembers;
+			if (Array.isArray(members) && members.length > 0) {
+				const chosen = members[Math.floor(Math.random() * members.length)];
+				const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(chosen.title.replace(/ /g, '_'))}`;
+				setFooterLink(slotIndex, wikiUrl, chosen.title);
+			}
+		} catch (err) {
+			console.warn(`Artikel acak Wikipedia dari kategori "${rawCat}" gagal dimuat.`, err);
+		}
+	}
 
-                items.forEach(el => {
-                    const cat = el.getAttribute('data-category');
-                    const keywords = el.getAttribute('data-keywords') || '';
-                    const matchesCategory = currentFilter === 'all' || cat === currentFilter;
-                    const matchesSearch = !query || keywords.includes(query);
-                    const isVisible = matchesCategory && matchesSearch;
+	function loadFooterArticles() {
+		for (let i = 0; i < 5; i++) {
+			const pilihan = daftarweb[Math.floor(Math.random() * daftarweb.length)];
 
-                    el.style.display = isVisible ? '' : 'none';
-
-                    if (isVisible && cat === 'indonesia') visibleIndonesia++;
-                    if (isVisible && cat === 'international') visibleInternational++;
-                });
-
-                idSection.style.display = (currentFilter === 'international' || visibleIndonesia === 0) ? 'none' : '';
-                intlSection.style.display = (currentFilter === 'indonesia' || visibleInternational === 0) ? 'none' : '';
-            }
-
-            searchInput.addEventListener('input', applyFilters);
-
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('active');
-                        b.classList.add('bg-white');
-                    });
-                    btn.classList.add('active');
-                    btn.classList.remove('bg-white');
-                    currentFilter = btn.getAttribute('data-filter');
-                    applyFilters();
-                });
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderInternationalCards();
-            setupFilters();
-        });
-    </script>
+			if (pilihan === 'articleLinks') {
+				if (Array.isArray(articleLinks) && articleLinks.length > 0) {
+					const pilihanSisip = articleLinks[Math.floor(Math.random() * articleLinks.length)];
+					setFooterLink(i, pilihanSisip[1], pilihanSisip[0]);
+				}
+			} else if (pilihan === 'stackexchange') {
+				loadRandomStackQuestionForSlot('math', maxIdStackExchange, i);
+			} else if (pilihan === 'mathoverflow') {
+				loadRandomStackQuestionForSlot('mathoverflow.net', maxIdMathOverflow, i);
+			} else if (pilihan === 'wikipedia') {
+				loadRandomWikipediaForSlot(i);
+			} else {
+				loadBloggerPostForSlot(pilihan, i);
+			}
+		}
+	}
+  </script>
+  
 </body>
 </html>
