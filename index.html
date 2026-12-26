@@ -102,12 +102,87 @@
       justify-content: center;
     }
 
-    header img {
-      height: 320px; /* Ukuran Logo Besar */
+    /* WRAPPER LOGO INTERAKTIF */
+    .logo-wrapper {
+      position: relative;
+      display: inline-block;
       max-width: 100%;
       margin-bottom: 1.5rem;
+      line-height: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    header img.logo-base {
+      height: auto;
+      max-height: 320px; /* Ukuran Logo Besar */
+      width: auto;
+      max-width: 100%;
+      display: block;
       /* Multiply menghilangkan warna putih pada background logo */
-      mix-blend-mode: multiply; 
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    #logo-glow-container {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .letter-glow-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      pointer-events: none;
+    }
+
+    .letter-glow-layer.active {
+      display: block;
+      filter:
+        drop-shadow(0 0 3px #ffffff)
+        drop-shadow(0 0 10px var(--glow-color))
+        drop-shadow(0 0 22px var(--glow-color));
+      animation: logoGlowIn 0.22s ease-out;
+    }
+
+    .letter-glow-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: url(#logo-letter-cutout);
+      pointer-events: none;
+    }
+
+    @keyframes logoGlowIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    #logo-hitmap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .letter-hitbox {
+      fill: transparent;
+      pointer-events: auto;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Aktif dengan menambahkan ?debug=1 di URL */
+    #logo-hitmap.debug-hitmap .letter-hitbox {
+      fill: rgba(0, 255, 255, 0.22);
+      stroke: #00ffff;
+      stroke-width: 0.45;
     }
 
     /* Menu di bawah logo */
@@ -138,6 +213,24 @@
       color: #ff477e;
       transform: translateY(-3px);
       box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-nav a.secret-nav-link {
+      background: rgba(255, 255, 255, 0.88);
+      border-color: rgba(255, 255, 255, 1);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.75), 0 4px 10px rgba(0, 0, 0, 0.15);
+      animation: navReveal 0.32s ease-out;
+    }
+
+    @keyframes navReveal {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .container {
@@ -312,8 +405,8 @@
     }
 
     @media (max-width: 480px) {
-      header img {
-        height: 150px;
+      header img.logo-base {
+        max-height: 150px;
       }
       .header-nav {
         flex-direction: column;
@@ -331,10 +424,27 @@
   </style>
 </head>
 <body>
+  <!-- Filter SVG untuk memisahkan huruf dari background putih logo saat glowing -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden;" aria-hidden="true">
+    <defs>
+      <filter id="logo-letter-cutout" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="
+          1 0 0 0 0
+          0 1 0 0 0
+          0 0 1 0 0
+          -2.6 -2.6 -2.6 7.5 0" />
+      </filter>
+    </defs>
+  </svg>
+
   <header>
-    <img src="mathzpace.png" alt="Logo mathZpace">
+    <div class="logo-wrapper" id="logo-wrapper">
+      <img src="mathzpace.png" alt="Logo mathZpace" class="logo-base" draggable="false">
+      <div id="logo-glow-container" aria-hidden="true"></div>
+      <svg id="logo-hitmap" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Interactive mathZpace logo"></svg>
+    </div>
 	<p>Explore the Space of Maths with Pace-sion and Pace-tience</p>
-    <nav class="header-nav">
+    <nav class="header-nav" id="header-nav">
       <a href="https://swrdfgd.github.io/" target="_blank">swrdfgd Hub</a>
       <a href="https://swrdfgd.github.io/Ma3" target="_blank">Mathree</a>
       <a href="https://swrdfgd.github.io/olimathub/" target="_blank">olimathub</a>
@@ -800,6 +910,177 @@ async function loadRandomWikipediaForSlot(slotIndex) {
 			}
 		}
 	}
+  </script>
+
+  <script>
+    // Konfigurasi koordinat tiap huruf mathzpace.png dalam skala 0..100 (%)
+    const LOGO_LETTERS = [
+      {
+        char: 'm',
+        color: '#ff2a2a',
+        points: [[7.8, 76.5], [9.0, 59.0], [18.9, 59.0], [18.6, 76.5]]
+      },
+      {
+        char: 'a',
+        color: '#ff7b00',
+        points: [[18.6, 76.5], [19.0, 59.0], [26.0, 59.0], [26.3, 76.5]]
+      },
+      {
+        char: 't',
+        color: '#fff000',
+        points: [[26.1, 60.0], [28.0, 52.8], [32.6, 52.8], [32.6, 62.5], [30.5, 78.5], [26.4, 78.5]]
+      },
+      {
+        char: 'h',
+        color: '#22dd55',
+        points: [[30.6, 77.0], [32.7, 62.5], [32.8, 56.0], [40.8, 56.0], [39.6, 77.0]]
+      },
+      {
+        char: 'Z',
+        color: '#00f0ff',
+        points: [
+          [39.8, 14.5], [59.0, 14.5], [59.0, 21.0],
+          [47.5, 76.5], [55.5, 76.5], [56.5, 64.0],
+          [59.0, 64.0], [59.0, 84.0], [39.4, 84.0],
+          [39.6, 77.5], [50.8, 22.0], [43.2, 22.0],
+          [42.0, 33.5], [39.8, 33.5]
+        ]
+      },
+      {
+        char: 'p',
+        color: '#00b7ff',
+        points: [[59.3, 80.8], [59.5, 59.5], [69.0, 59.5], [68.4, 72.5], [64.5, 73.5], [64.2, 80.8]]
+      },
+      {
+        char: 'a',
+        color: '#4d6bff',
+        points: [[68.5, 74.5], [69.1, 58.5], [76.2, 58.5], [76.4, 74.5]]
+      },
+      {
+        char: 'c',
+        color: '#b84dff',
+        points: [[76.5, 74.5], [76.3, 58.0], [84.0, 58.0], [83.6, 74.5]]
+      },
+      {
+        char: 'e',
+        color: '#ff7eb9',
+        points: [[83.7, 74.5], [84.1, 57.5], [92.2, 57.5], [91.8, 74.5]]
+      }
+    ];
+
+    // Daftar aksi berdasarkan string huruf yang sedang glowing (urut kiri ke kanan)
+    const SECRET_ACTIONS = [
+      {
+        code: 'maZe',
+        type: 'nav-link',
+        id: 'secret-link-maze',
+        label: 'maZe',
+        url: 'http://swrdfgd.github.io/mathZpace/maze.html',
+        target: '_blank',
+        persist: false // ubah ke true agar tautan tetap muncul walau glow dimatikan
+      }
+      // Contoh aksi tambahan nanti:
+      // {
+      //   code: 'math',
+      //   type: 'nav-link',
+      //   id: 'secret-link-math',
+      //   label: 'math',
+      //   url: 'https://swrdfgd.github.io/mathZpace/',
+      //   target: '_blank',
+      //   persist: false
+      // },
+      // {
+      //   code: 'ace',
+      //   type: 'callback',
+      //   id: 'secret-action-ace',
+      //   run: (isMatch, currentString) => {
+      //     if (isMatch) console.log('Matched:', currentString);
+      //   }
+      // }
+    ];
+
+    (function initInteractiveLogo() {
+      const glowContainer = document.getElementById('logo-glow-container');
+      const hitmap = document.getElementById('logo-hitmap');
+      const nav = document.getElementById('header-nav');
+      if (!glowContainer || !hitmap) return;
+
+      if (new URLSearchParams(window.location.search).get('debug') === '1') {
+        hitmap.classList.add('debug-hitmap');
+      }
+
+      const activeStates = LOGO_LETTERS.map(() => false);
+      const glowLayers = [];
+      const unlockedIds = new Set();
+      window.glowingString = '';
+
+      function evaluateSecretActions() {
+        window.glowingString = LOGO_LETTERS
+          .filter((_, idx) => activeStates[idx])
+          .map(item => item.char)
+          .join('');
+
+        SECRET_ACTIONS.forEach(action => {
+          const actionKey = action.id || action.code;
+          const isMatch = window.glowingString === action.code;
+          if (isMatch) unlockedIds.add(actionKey);
+
+          if (action.type === 'nav-link' && nav) {
+            const existing = document.getElementById(action.id);
+            const shouldShow = isMatch || (action.persist && unlockedIds.has(actionKey));
+
+            if (shouldShow && !existing) {
+              const anchor = document.createElement('a');
+              anchor.id = action.id;
+              anchor.href = action.url;
+              anchor.target = action.target || '_blank';
+              anchor.textContent = action.label;
+              anchor.className = 'secret-nav-link';
+              nav.appendChild(anchor);
+            } else if (!shouldShow && existing) {
+              existing.remove();
+            }
+          } else if (action.type === 'callback' && typeof action.run === 'function') {
+            action.run(isMatch, window.glowingString);
+          }
+        });
+      }
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      LOGO_LETTERS.forEach((item, index) => {
+        // Lapisan glow (parent tanpa clip-path agar drop-shadow bebas menyebar ke luar)
+        const layer = document.createElement('div');
+        layer.className = 'letter-glow-layer';
+        layer.style.setProperty('--glow-color', item.color);
+
+        const glowImg = document.createElement('img');
+        glowImg.src = 'mathzpace.png';
+        glowImg.alt = '';
+        glowImg.className = 'letter-glow-img';
+        glowImg.draggable = false;
+        glowImg.style.clipPath = `polygon(${item.points.map(([x, y]) => `${x}% ${y}%`).join(', ')})`;
+
+        layer.appendChild(glowImg);
+        glowContainer.appendChild(layer);
+        glowLayers.push(layer);
+
+        // Area klik SVG
+        const polygon = document.createElementNS(svgNS, 'polygon');
+        polygon.setAttribute('points', item.points.map(([x, y]) => `${x},${y}`).join(' '));
+        polygon.setAttribute('class', 'letter-hitbox');
+        polygon.setAttribute('data-letter', item.char);
+        polygon.setAttribute('data-index', String(index));
+
+        polygon.addEventListener('click', () => {
+          activeStates[index] = !activeStates[index];
+          layer.classList.toggle('active', activeStates[index]);
+          evaluateSecretActions();
+        });
+
+        hitmap.appendChild(polygon);
+      });
+    })();
   </script>
   
 </body>
