@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7489040722194951" crossorigin="anonymous"></script>
+  <meta name="google-adsense-account" content="ca-pub-7489040722194951">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mathZpace - Explore the Space of Maths with Pace</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <script src="daftarKategori.js"></script>
+  <script>
+    window.articleLinks = [];
+    var banyakArticleLinks = 4;
+    var checkdone = true;
+
+    while (Math.random() < 0.5 || checkdone) {
+      document.write('<scr' + 'ipt src="articleLinks/articleLinks' + (1 + Math.floor(Math.random() * banyakArticleLinks)) + '.js"></scr' + 'ipt>');
+      checkdone = false;
+    }
+  </script>
+
+  <!-- Execute random gradient generator BEFORE body renders -->
+  <script>
+    function getRandomHex() {
+      const letters = '0123456789ABCDEF';
+      let color = '#';
+      for (let i = 0; i < 6; i++) color += letters[Math.floor(Math.random() * 16)];
+      return color;
+    }
+
+    function createRandomGradientSpec() {
+      let numberOfColors = 1;
+      while (Math.random() < 0.5 && numberOfColors < 5) numberOfColors++;
+      const colors = [];
+      for (let i = 0; i < numberOfColors; i++) colors.push(getRandomHex());
+      const gradientTypes = ['linear-gradient', 'radial-gradient', 'conic-gradient'];
+      const type = gradientTypes[Math.floor(Math.random() * gradientTypes.length)];
+      const randX = Math.floor(Math.random() * 101);
+      const randY = Math.floor(Math.random() * 101);
+      const angle = Math.floor(Math.random() * 360);
+      const wrapConic = Math.random() < 0.5;
+      let css;
+      if (numberOfColors === 1) css = colors[0];
+      else if (type === 'linear-gradient') css = `linear-gradient(${angle}deg, ${colors.join(', ')})`;
+      else if (type === 'radial-gradient') css = `radial-gradient(circle at ${randX}% ${randY}%, ${colors.join(', ')})`;
+      else css = `conic-gradient(from ${angle}deg at ${randX}% ${randY}%, ${(wrapConic ? [...colors, colors[0]] : colors).join(', ')})`;
+      return { type, colors, randX, randY, angle, wrapConic, css };
+    }
+
+    function generateRandomGradient() { return createRandomGradientSpec().css; }
+
+    const initialGradientSpec = createRandomGradientSpec();
+    document.write(`<style>body{background:${initialGradientSpec.css};}</style>`);
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --dark-glass: rgba(24, 18, 38, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --soft-pink: #ffd1dc;
+      --accent-pink: #ff477e;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Poppins', 'Segoe UI', sans-serif; color: #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #maze-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      z-index: 1; touch-action: none; cursor: grab;
+    }
+    #maze-canvas:active { cursor: grabbing; }
+    .top-hud {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; pointer-events: none;
+    }
+    .hud-group { display: flex; align-items: center; gap: 6px; pointer-events: auto; flex-wrap: wrap; }
+    .hud-btn {
+      background: var(--dark-glass); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      color: #fff; border: 1px solid var(--glass-border); padding: 6px 12px; border-radius: 999px;
+      font-family: inherit; font-weight: 600; font-size: 0.78rem; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+      transition: transform 0.16s ease, background 0.16s ease; white-space: nowrap;
+    }
+    .hud-btn:hover { background: rgba(56, 38, 82, 0.9); color: var(--soft-pink); transform: translateY(-1px); }
+    #crosshair {
+      position: fixed; top: 50%; left: 50%; width: 9px; height: 9px;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85); box-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+      pointer-events: none; z-index: 12; transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    #crosshair.active { transform: translate(-50%, -50%) scale(1.6); border-color: var(--soft-pink); background: rgba(255, 71, 126, 0.35); }
+    #aim-prompt {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 15;
+      max-width: min(86vw, 440px); padding: 7px 16px; border-radius: 999px;
+      background: rgba(24, 18, 38, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-size: 0.8rem; font-weight: 600;
+      text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.16s ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #aim-prompt.visible { opacity: 1; }
+    #minimap-wrap {
+      position: fixed; right: 12px; bottom: 12px; z-index: 18; padding: 5px; border-radius: 12px;
+      background: rgba(20, 14, 34, 0.66); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--glass-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    #minimap-wrap.hidden { display: none; }
+    #minimap { width: 112px; height: 112px; border-radius: 7px; display: block; }
+    #touch-pad {
+      position: fixed; left: 12px; bottom: 12px; z-index: 18; display: none;
+      grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 4px;
+    }
+    #touch-pad button {
+      border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.32);
+      background: var(--dark-glass); color: #fff; font-size: 0.95rem; font-weight: 700;
+      touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+    }
+    #touch-pad button:active, #touch-pad button.pressed { background: rgba(255, 71, 126, 0.85); }
+    #card-modal {
+      position: fixed; inset: 0; z-index: 45; display: none; align-items: center; justify-content: center;
+      padding: 1rem; background: rgba(12, 8, 24, 0.58); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    }
+    #card-modal.open { display: flex; }
+    .modal-box {
+      width: min(540px, 100%); max-height: 90dvh; overflow-y: auto; border-radius: 18px;
+      background: rgba(28, 20, 44, 0.96); border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48);
+    }
+    .modal-banner { padding: 1.35rem 1.25rem 1.1rem; }
+    .modal-banner h2 {
+      margin: 0; font-size: 1.2rem; line-height: 1.32; color: #fff;
+      text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 6px rgba(0,0,0,0.72);
+    }
+    .modal-preview { display: none; padding: 0 1.25rem 0.4rem; }
+    .modal-preview.active { display: block; }
+    .modal-preview img, .modal-preview video, .modal-preview iframe {
+      display: block; width: 100%; max-height: 54dvh; object-fit: contain;
+      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: #0d0914;
+    }
+    .modal-preview iframe { aspect-ratio: 16 / 9; border: 0; }
+    .modal-body { padding: 0.9rem 1.25rem 1.2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .modal-caption { font-size: 0.84rem; color: rgba(255, 255, 255, 0.9); line-height: 1.45; }
+    .modal-url {
+      font-size: 0.75rem; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08); color: var(--soft-pink); word-break: break-all; line-height: 1.35;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .modal-btn {
+      flex: 1; min-width: 104px; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.24); text-align: center; text-decoration: none;
+      font-family: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .modal-btn.primary { background: var(--accent-pink); color: #fff; }
+    .modal-btn.secondary { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    @media (max-width: 640px) {
+      .hud-btn { padding: 5px 10px; font-size: 0.72rem; }
+      #minimap { width: 92px; height: 92px; }
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      #touch-pad { display: grid; }
+      #pointer-lock-btn { display: none; }
+      #aim-prompt { bottom: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="maze-canvas" aria-label="mathZpace 3D maze"></canvas>
+
+  <div class="top-hud">
+    <div class="hud-group">
+      <button type="button" class="hud-btn" id="home-btn" title="Return to start (H)">⌂ Hub</button>
+    </div>
+    <div class="hud-group">
+      <button type="button" class="hud-btn" id="pointer-lock-btn" title="FPS mouse look (L)">🎯 Look</button>
+      <button type="button" class="hud-btn" id="new-maze-btn" title="New maze & themes">↻ New</button>
+      <button type="button" class="hud-btn" id="map-toggle-btn" title="Toggle map (M)">Map</button>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="aim-prompt"></div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="224" height="224"></canvas>
+  </div>
+
+  <div id="touch-pad" aria-label="Movement controls">
+    <div></div>
+    <button type="button" data-move="forward" aria-label="Forward">▲</button>
+    <div></div>
+    <button type="button" data-move="left" aria-label="Left">◀</button>
+    <button type="button" data-move="back" aria-label="Back">▼</button>
+    <button type="button" data-move="right" aria-label="Right">▶</button>
+    <button type="button" data-move="turnLeft" aria-label="Turn left">↺</button>
+    <div></div>
+    <button type="button" data-move="turnRight" aria-label="Turn right">↻</button>
+  </div>
+
+  <div id="card-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-banner" id="modal-banner"><h2 id="modal-title">Title</h2></div>
+      <div class="modal-preview" id="modal-preview"></div>
+      <div class="modal-body">
+        <div class="modal-caption" id="modal-caption" style="display:none;"></div>
+        <div class="modal-url" id="modal-url">https://...</div>
+        <div class="modal-actions">
+          <a class="modal-btn primary" id="modal-open-link" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          <button type="button" class="modal-btn secondary" id="modal-reroll-btn" style="display:none;">Re-roll</button>
+          <button type="button" class="modal-btn secondary" id="modal-close-btn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ================================================================
+       1. HELPERS & COLOR DISTRIBUTIONS
+    ================================================================ */
+    const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+    const padNumber = (num, m) => String(num).padStart(m, '0');
+    const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randRange = (min, max) => min + Math.random() * (max - min);
+    const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+    const wrapHue = h => ((h % 360) + 360) % 360;
+
+    function decodeHtmlEntities(str) {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = str;
+      return txt.value;
+    }
+
+    function randNormal(mean, std) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return mean + std * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function pickWeighted(entries) {
+      let r = Math.random() * entries.reduce((s, e) => s + e.w, 0);
+      for (const e of entries) { r -= e.w; if (r <= 0) return e.v; }
+      return entries[entries.length - 1].v;
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function hslToRgb(h, s, l) {
+      h = wrapHue(h) / 360; s = clamp(s, 0, 1); l = clamp(l, 0, 1);
+      if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const fn = t => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return [Math.round(fn(h + 1 / 3) * 255), Math.round(fn(h) * 255), Math.round(fn(h - 1 / 3) * 255)];
+    }
+
+    const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+    const hslToHex = (h, s, l) => rgbToHex(...hslToRgb(h, s, l));
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '#888888').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const n = parseInt(full, 16);
+      return isNaN(n) ? [136, 136, 136] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    const hexToRgba = (hex, a) => { const [r, g, b] = hexToRgb(hex); return `rgba(${r},${g},${b},${a})`; };
+    const hexToInt = hex => { const [r, g, b] = hexToRgb(hex); return (r << 16) | (g << 8) | b; };
+    const lerpHex = (a, b, t) => {
+      const A = hexToRgb(a), B = hexToRgb(b);
+      return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+    };
+    const hexLum = hex => { const [r, g, b] = hexToRgb(hex); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        h *= 60;
+      }
+      return [h, s, l];
+    }
+
+    function shiftHex(hex, dL = 0, dS = 0, dH = 0) {
+      const [h, s, l] = rgbToHsl(...hexToRgb(hex));
+      return hslToHex(h + dH, clamp(s + dS, 0, 1), clamp(l + dL, 0.05, 0.96));
+    }
+
+    function generateRandomPalette(count = 5) {
+      const mode = pickWeighted([
+        { v: 'wild', w: 26 }, { v: 'analogous', w: 20 }, { v: 'complementary', w: 18 },
+        { v: 'triadic', w: 14 }, { v: 'split', w: 8 }, { v: 'pastel', w: 7 }, { v: 'jewel', w: 7 }
+      ]);
+      if (mode === 'wild') return Array.from({ length: count }, () => getRandomHex());
+      const baseH = Math.random() * 360;
+      const dark = Math.random() < 0.45;
+      const map = {
+        analogous: [0, 26, -26, 52, -48],
+        complementary: [0, 180, 160, 200, 28],
+        triadic: [0, 120, 240, 35, 155],
+        split: [0, 150, 210, 32, 180],
+        pastel: [0, 40, 180, 220, 310],
+        jewel: [0, 36, 196, 290, 150]
+      };
+      return Array.from({ length: count }, (_, i) => {
+        const h = baseH + map[mode][i % 5] + randNormal(0, 11);
+        if (mode === 'pastel') return hslToHex(h, clamp(randNormal(0.56, 0.14), 0.3, 0.8), clamp(randNormal(i === 0 ? 0.86 : 0.72, 0.08), 0.54, 0.94));
+        if (mode === 'jewel') return hslToHex(h, clamp(randNormal(0.68, 0.14), 0.38, 0.94), clamp(randNormal(i === 0 ? 0.17 : 0.46, 0.12), 0.09, 0.78));
+        const s = clamp(randNormal(0.58, 0.2), 0.18, 0.96);
+        const l = i === 0
+          ? (dark ? clamp(randNormal(0.18, 0.06), 0.07, 0.32) : clamp(randNormal(0.84, 0.08), 0.65, 0.95))
+          : clamp(randNormal(dark ? 0.56 : 0.44, 0.15), 0.18, 0.84);
+        return hslToHex(h, s, l);
+      });
+    }
+
+    function createPaletteGradientSpec(palette, forceMulti = false) {
+      let n = forceMulti ? getRandomInt(2, Math.min(5, Math.max(2, palette.length))) : 1;
+      if (!forceMulti) while (Math.random() < 0.62 && n < 5) n++;
+      const colors = Array.from({ length: n }, (_, i) => (Math.random() < 0.78 && palette.length ? palette[i % palette.length] : getRandomHex()));
+      const type = pickRandom(['linear-gradient', 'radial-gradient', 'conic-gradient']);
+      const randX = getRandomInt(0, 100), randY = getRandomInt(0, 100), angle = getRandomInt(0, 359);
+      const wrapConic = Math.random() < 0.5;
+      const css = n === 1 ? colors[0]
+        : type === 'linear-gradient' ? `linear-gradient(${angle}deg, ${colors.join(', ')})`
+        : type === 'radial-gradient' ? `radial-gradient(circle at ${randX}% ${randY}%, ${colors.join(', ')})`
+        : `conic-gradient(from ${angle}deg at ${randX}% ${randY}%, ${(wrapConic ? [...colors, colors[0]] : colors).join(', ')})`;
+      return { type, colors, randX, randY, angle, wrapConic, css };
+    }
+
+    function sampleGradientRgb(spec, u, v) {
+      const list = (!spec || !spec.colors || !spec.colors.length) ? ['#888888']
+        : (spec.type === 'conic-gradient' && spec.wrapConic && spec.colors.length > 1) ? [...spec.colors, spec.colors[0]] : spec.colors;
+      if (list.length === 1) return hexToRgb(list[0]);
+      let t = 0.5;
+      if (spec.type === 'radial-gradient') {
+        t = clamp(Math.hypot(u - spec.randX / 100, v - spec.randY / 100) / 0.9, 0, 1);
+      } else if (spec.type === 'conic-gradient') {
+        let a = Math.atan2(u - spec.randX / 100, -(v - spec.randY / 100)) - (spec.angle * Math.PI) / 180;
+        t = (((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+      } else {
+        const rad = ((spec.angle - 90) * Math.PI) / 180;
+        t = clamp(((u - 0.5) * Math.cos(rad) + (v - 0.5) * Math.sin(rad)) / 0.72 + 0.5, 0, 1);
+      }
+      const sc = t * (list.length - 1), i0 = Math.min(list.length - 2, Math.floor(sc)), f = sc - i0;
+      const c0 = hexToRgb(list[i0]), c1 = hexToRgb(list[i0 + 1]);
+      return [c0[0] + (c1[0] - c0[0]) * f, c0[1] + (c1[1] - c0[1]) * f, c0[2] + (c1[2] - c0[2]) * f];
+    }
+
+    async function fetchJSON(url, timeoutMs = 4500) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (!res.ok) throw new Error('Network error');
+        return await res.json();
+      } finally { if (timer) clearTimeout(timer); }
+    }
+
+    function safeHostname(url) {
+      try { return new URL(url, window.location.href).hostname.replace(/^www\./, ''); }
+      catch { return url; }
+    }
+
+    function wrapOffsets(w, fn) { fn(0); fn(-w); fn(w); }
+    function wrapOffsets2D(w, h, fn) { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) fn(ox, oy); }
+
+    const FALLBACK_WIKI_CATEGORIES = [
+      'Mathematics', 'Graph_theory', 'Combinatorics', 'Calculus', 'Algebra',
+      'Number_theory', 'Geometry', 'Topology', 'Linear_algebra', 'Real_analysis', 'Mathematical_logic'
+    ];
+    const getRandomWikiCategory = () =>
+      (typeof daftarKategori !== 'undefined' && Array.isArray(daftarKategori) && daftarKategori.length > 0)
+        ? pickRandom(daftarKategori)[0] : pickRandom(FALLBACK_WIKI_CATEGORIES);
+
+    /* ================================================================
+       2. MENUS, PLUGGABLE WALL MEDIA (link / image / video) & LINK POOLS
+    ================================================================ */
+    const TOP_MENU_LINKS = [
+      { title: 'swrdfgd Hub', url: 'https://swrdfgd.github.io/' },
+      { title: 'Mathree', url: 'https://swrdfgd.github.io/Ma3' },
+      { title: 'olimathub', url: 'https://swrdfgd.github.io/olimathub/' }
+    ];
+
+    const SIDE_MENU_LINKS = [
+      { title: 'Kianko Land', url: 'https://swrdfgd.github.io/KiankoLand/', icon: null },
+      { title: 'Land of Knowledge', url: 'https://swrdfgd.github.io/LandOfKnowledge/', icon: 'https://swrdfgd.github.io/knowg64.png' },
+      { title: 'Land of Kindness', url: 'https://swrdfgd.github.io/LandOfKindness/', icon: 'https://swrdfgd.github.io/kindg64.png' },
+      { title: 'Land of Freedom', url: 'https://swrdfgd.github.io/LandOfFreedom/', icon: 'https://swrdfgd.github.io/freeg64.png' },
+      { title: 'MakhLog - Catatan Makhluk', url: 'https://makh-log.blogspot.com/', icon: null }
+    ];
+
+    /*
+      Tambahkan pajangan non-link (gambar / video) di sini:
+      { type: 'image', title: 'Judul Gambar', src: 'gambar/foto.jpg', caption: 'Opsional', url: 'https://opsional' },
+      { type: 'video', title: 'Judul Video',  src: 'video/klip.mp4', poster: 'video/thumb.jpg', caption: 'Opsional' },
+      { type: 'video', title: 'Video YouTube', src: 'https://www.youtube.com/watch?v=VIDEO_ID' }
+    */
+    const EXTRA_WALL_ITEMS = [];
+
+    function getYouTubeEmbedUrl(src) {
+      if (!src) return null;
+      const m = String(src).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return m ? { id: m[1], embed: `https://www.youtube.com/embed/${m[1]}?rel=0`, thumb: `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` } : null;
+    }
+
+    function normalizeWallItem(raw) {
+      const mediaType = raw.type || raw.mediaType || 'link';
+      const yt = mediaType === 'video' ? getYouTubeEmbedUrl(raw.src || raw.url) : null;
+      return {
+        mediaType,
+        kind: raw.kind || mediaType,
+        title: raw.title || (mediaType === 'image' ? 'Image' : mediaType === 'video' ? 'Video' : 'Link'),
+        src: raw.src || raw.url || '',
+        poster: raw.poster || (yt ? yt.thumb : ''),
+        url: raw.url || raw.link || raw.src || '#',
+        caption: raw.caption || '',
+        baseUrl: raw.baseUrl || raw.url || '#',
+        isDynamic: Boolean(raw.isDynamic),
+        gradientSpec: raw.gradientSpec || createRandomGradientSpec()
+      };
+    }
+
+    var maxIdStackExchange = 5135896;
+    var maxIdMathOverflow = 511068;
+
+    async function refreshLatestQuestionIds() {
+      try {
+        const [seData, moData] = await Promise.all([
+          fetchJSON('https://api.stackexchange.com/2.3/questions?order=desc&sort=creation&site=math&pagesize=1', 3500),
+          fetchJSON('https://api.stackexchange.com/2.3/questions?order=desc&sort=creation&site=mathoverflow.net&pagesize=1', 3500)
+        ]);
+        if (seData && seData.items && seData.items.length) maxIdStackExchange = seData.items[0].question_id;
+        if (moData && moData.items && moData.items.length) maxIdMathOverflow = moData.items[0].question_id;
+      } catch {}
+    }
+
+    const DYNAMIC_TITLES = new Set([
+      'Mathsolar', 'Stack Exchange Mathematics', 'MathOverflow',
+      'Scribd', 'Wikipedia', 'HAL Open Science', 'EUDML',
+      'Online Encyclopedia of Integer Sequences'
+    ]);
+
+    function generateDynamicUrl(title, fallbackUrl) {
+      if (title === 'Mathsolar') return Math.random() < 0.5 ? `https://www.mathsolar.com/posting/${1 + Math.floor(Math.random() * 10571)}` : `https://www.mathsolar.com/materi/${1 + Math.floor(Math.random() * 310)}`;
+      if (title === 'Stack Exchange Mathematics') return `https://math.stackexchange.com/questions/${1 + Math.floor(Math.random() * maxIdStackExchange)}`;
+      if (title === 'MathOverflow') return `https://mathoverflow.net/questions/${1 + Math.floor(Math.random() * maxIdMathOverflow)}`;
+      if (title === 'Scribd') return `https://www.scribd.com/doc/${1 + Math.floor(Math.random() * 901441089)}`;
+      if (title === 'Wikipedia') return `https://en.wikipedia.org/wiki/Special:RandomInCategory?wpcategory=${getRandomWikiCategory()}`;
+      if (title === 'HAL Open Science') return `https://hal.science/hal-${padNumber(1 + Math.floor(Math.random() * 5138794), 8)}`;
+      if (title === 'EUDML') return `https://eudml.org/doc/${1 + Math.floor(Math.random() * 64744)}`;
+      if (title === 'Online Encyclopedia of Integer Sequences') return `https://oeis.org/A${padNumber(1 + Math.floor(Math.random() * 999999), 6)}`;
+      return fallbackUrl;
+    }
+
+    const mathLinks = [
+      { title: "Khan Academy", url: "https://www.khanacademy.org/math" },
+      { title: "IDEAS", url: "https://ideas.repec.org/" },
+      { title: "Brilliant", url: "https://brilliant.org" },
+      { title: "Desmos", url: "https://www.desmos.com" },
+      { title: "Wolfram Alpha", url: "https://www.wolframalpha.com" },
+      { title: "Art of Problem Solving", url: "https://artofproblemsolving.com/wiki/index.php/Special:Random" },
+      { title: "Stack Exchange Mathematics", url: "https://math.stackexchange.com/" },
+      { title: "MathOverflow", url: "https://mathoverflow.net/" },
+      { title: "GeoGebra", url: "https://www.geogebra.org" },
+      { title: "MIT OpenCourseWare", url: "https://ocw.mit.edu" },
+      { title: "Mathsolar", url: "https://www.mathsolar.com/" },
+      { title: "Random Math Keywords", url: "https://swrdfgd.github.io/MathKeywords/" },
+      { title: "Random Math Videos", url: "https://swrdfgd.github.io/RandomMathVideos/" },
+      { title: "Trivial Math Practice", url: "https://amctrivial.com/" },
+      { title: "Scribd", url: "https://www.scribd.com/" },
+      { title: "Wikipedia", url: "https://en.wikipedia.org/wiki/Special:Random" },
+      { title: "ProofWiki", url: "https://proofwiki.org/wiki/Special:Random" },
+      { title: "Encyclopedia of Mathematics", url: "https://encyclopediaofmath.org/wiki/Special:Random" },
+      { title: "HAL Open Science", url: "https://hal.science/" },
+      { title: "EUDML", url: "https://eudml.org/" },
+      { title: "JFMA", url: "https://ejournal2.undip.ac.id/index.php/jfma/index" },
+      { title: "MIT Mathematics", url: "https://math.mit.edu/" },
+      { title: "Alexander Postnikov", url: "https://math.mit.edu/~apost/" },
+      { title: "UC Santa Barbara Department of Mathematics", url: "https://www.math.ucsb.edu/" },
+      { title: "Partial Differential Equations", url: "https://web.math.ucsb.edu/~grigoryan/124A/lecs/" },
+      { title: "Graph Sketcher", url: "https://swrdfgd.github.io/GraphSketcher/" },
+      { title: "Project Euclid", url: "https://projecteuclid.org/" },
+      { title: "MATHunesa", url: "https://ejournal.unesa.ac.id/index.php/mathunesa/" },
+      { title: "proofficial.id", url: "https://proofficial.id/" },
+      { title: "Discord Rizmath", url: "https://discord.gg/awACQbWW8b" },
+      { title: "Paper Models of Polyhedra", url: "https://polyhedra.net/" },
+      { title: "Arxiv", url: "https://arxiv.org/" },
+      { title: "Random Arxiv Article", url: "https://ar5iv.labs.arxiv.org/feeling_lucky" },
+      { title: "The Stacks project", url: "https://stacks.math.columbia.edu/" },
+      { title: "Number Theory Web", url: "http://www.numbertheory.org/" },
+      { title: "Online Encyclopedia of Integer Sequences", url: "https://oeis.org/" },
+      { title: "NIST Digital Library of Mathematical Functions", url: "https://dlmf.nist.gov/" },
+      { title: "Database of Ring Theory", url: "https://ringtheory.herokuapp.com/" },
+      { title: "π-Base", url: "https://topology.pi-base.org/" },
+      { title: "CatDat", url: "https://catdat.app/" },
+      { title: "MathBases", url: "https://mathbases.org/" },
+      { title: "Groupprops", url: "https://groupprops.subwiki.org/wiki/special:random" },
+      { title: "Math Counterexamples", url: "https://www.mathcounterexamples.net/" },
+      { title: "nLab", url: "https://ncatlab.org/nlab/show/HomePage" },
+      { title: "Database for Number Fields", url: "http://galoisdb.math.upb.de/home" },
+      { title: "Database of Local Fields", url: "https://math.la.asu.edu/~jj/localfields/" },
+      { title: "Class Group Database", url: "https://service.mathematik.uni-kl.de/~numberfieldtables/index.html" },
+      { title: "LMFDB", url: "https://www.lmfdb.org/" },
+      { title: "Kerodon", url: "https://kerodon.net/" },
+      { title: "Encyclopedia of Triangle Centers", url: "https://faculty.evansville.edu/ck6/encyclopedia/ETC.html" },
+      { title: "Wolfram MathWorld", url: "https://mathworld.wolfram.com/cgi-bin/random.cgi" },
+      { title: "Open Problem Garden", url: "http://www.openproblemgarden.org/" },
+      { title: "The Knot Atlas", url: "https://katlas.org/wiki/Special:Random" },
+      { title: "Univariate Distribution Relationships", url: "https://www.math.wm.edu/%7Eleemis/chart/UDR/UDR.html" },
+      { title: "Algebra Homework Help", url: "https://www.algebra.com/" },
+      { title: "MathTV", url: "https://www.mathtv.com/" },
+      { title: "MADHAVA MATHEMATICS COMPETITION", url: "https://www.madhavacompetition.in/OldQuestionPapers.aspx" },
+      { title: "Kuadran", url: "https://kuadran.co/" },
+      { title: "SoalOSN", url: "https://www.soalosn.com/" },
+      { title: "Blog KoMa", url: "https://www.konsep-matematika.com/" },
+      { title: "Bermatematika", url: "https://bermatematika.net/" },
+      { title: "morfID", url: "https://morfidmath.wordpress.com/" },
+      { title: "mathcyber1997", url: "https://mathcyber1997.com/" },
+      { title: "Animath", url: "https://animathid.wordpress.com/" },
+      { title: "Blog Matematika Pak Satria", url: "https://ariaturns.wordpress.com/" },
+      { title: "Tanya Khovanova's Math Blog", url: "https://blog.tanyakhovanova.com/" },
+      { title: "Maths Blog", url: "https://mathsblog.co.uk/" },
+      { title: "Math with Bad Drawings", url: "https://mathwithbaddrawings.com/" },
+      { title: "Stephen Wolfram Writings", url: "https://writings.stephenwolfram.com/" },
+      { title: "What's new", url: "https://terrytao.wordpress.com/" },
+      { title: "Math ∩ Programming", url: "https://www.jeremykun.com/" },
+      { title: "Theorem of the Day", url: "https://www.theoremoftheday.org/" },
+      { title: "Math Only Math", url: "https://www.math-only-math.com/" },
+      { title: "Math Geek Mama", url: "https://mathgeekmama.com/" },
+      { title: "YUMMYMATH", url: "https://www.yummymath.com/" },
+      { title: "Cambridge Mathematics", url: "https://www.cambridgemaths.org/" },
+      { title: "dy/dan", url: "https://blog.mrmeyer.com/" },
+      { title: "Math Doubts", url: "https://www.mathdoubts.com/" },
+      { title: "Mathfour", url: "https://mathfour.com/" },
+      { title: "The Learning Lab", url: "https://deanofmath.wordpress.com/" },
+      { title: "ThatsMaths", url: "https://thatsmaths.com/" },
+      { title: "Flying Colours Maths", url: "https://www.flyingcoloursmaths.co.uk/" },
+      { title: "Gowers's Weblog", url: "https://gowers.wordpress.com/" },
+      { title: "Math.net", url: "https://www.math.net/" },
+      { title: "Cool Math", url: "https://www.coolmath.com/" },
+      { title: "CALCULUS.ORG", url: "http://calculus.org/" },
+      { title: "Open Resource Math Texts", url: "https://math.oit.edu/~watermang/texts.html" },
+      { title: "Stitz Zeager Open Source Mathematics", url: "https://www.stitz-zeager.com/" },
+      { title: "Understanding Linear Algebra", url: "https://understandinglinearalgebra.org/home.html" },
+      { title: "Interactive Linear Algebra", url: "https://textbooks.math.gatech.edu/ila/ila.pdf" },
+      { title: "r/learnmath", url: "https://www.reddit.com/r/learnmath/" },
+      { title: "MacTutor", url: "https://mathshistory.st-andrews.ac.uk/" },
+      { title: "Number Wonder", url: "https://www.numberwonder.co.uk/" },
+      { title: "Scratch", url: "https://scratch.mit.edu/" },
+      { title: "Jaap's Scratch Pad", url: "https://www.jaapsch.net/" },
+      { title: "Polyominoes", url: "https://polyominoes.co.uk/" },
+      { title: "Gamepuzzles", url: "https://gamepuzzles.com/" },
+      { title: "Cut the Knot", url: "https://www.cut-the-knot.org/" },
+      { title: "Mathematische Basteleien", url: "https://www.mathematische-basteleien.de/" },
+      { title: "Columbus State Calculus Contest Archive", url: "columbusstatecalculuscontest/index.html" },
+      { title: "Lists of Maths Subreddit", url: "mathsubreddit/index.html" },
+      { title: "Ilia Smilga Homepage", url: "https://www.normalesup.org/~smilga/index.html" },
+      { title: "Singapore International Mathematical Olympiad (SIMO) Home Page (Wayback Machine)", url: "https://web.archive.org/web/20250422133100/https://sms.math.nus.edu.sg/Simo/Simo.htm" },
+      { title: "Mathepower", url: "https://www.mathepower.com/en/index.php" },
+      { title: "Allmath", url: "https://www.allmath.com/" },
+      { title: "Omni Calculator", url: "https://www.omnicalculator.com/" },
+      { title: "MathCelebrity.ai", url: "https://www.mathcelebrity.com/" },
+      { title: "MAD for MATH", url: "https://madformath.com/" },
+      { title: "Math Warehouse", url: "https://www.mathwarehouse.com/" },
+      { title: "Questonauts", url: "https://questonautsworld.com/" },
+      { title: "Terence Tao's HomePage", url: "https://teorth.github.io/tao-web/index.html" },
+      { title: "mathShion", url: "https://mathshion.com/" },
+      { title: "Po-Shen Loh", url: "https://poshenloh.com/" },
+      { title: "ChaosBook.org", url: "https://chaosbook.org/" },
+      { title: "onmipa.filzabuana.id", url: "https://onmipa.filzabuana.id/" },
+      { title: "Androma", url: "https://androma.org/random" },
+      { title: "ResearchGate", url: "https://www.researchgate.net/" },
+      { title: "STEM and Music", url: "https://stemandmusic.in/" },
+      { title: "Chalkdust", url: "https://chalkdustmagazine.com/" },
+      { title: "Colimp.", url: "https://colimp.id/" },
+      { title: "Mathematics at Dartmouth", url: "https://math.dartmouth.edu/" },
+      { title: "Stony Brook University Mathematics Department and the Institute for Mathematical Sciences", url: "https://www.math.stonybrook.edu/" },
+      { title: "Wolfram Demonstrations Project", url: "https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage?ResourceTypes=Demonstration" },
+      { title: "Wolfram Cloud", url: "https://www.wolframcloud.com/obj/resourcesystem/api/1.0/RandomResourcePage" },
+      { title: "Transum", url: "https://www.transum.org/" },
+      { title: "awesome-math", url: "https://github.com/rossant/awesome-math" },
+      { title: "123calculus.com", url: "https://www.123calculus.com/en" },
+      { title: "The Ramanujan Machine", url: "https://ramanujanmachine.com/" },
+      { title: "CALCULLA", url: "https://calculla.com/" },
+      { title: "Daily Integral", url: "https://dailyintegral.com/" },
+      { title: "Think Academy", url: "https://www.thethinkacademy.com/" },
+      { title: "Ivy League Education Center", url: "https://ivyleaguecenter.org/" },
+      { title: "Random Math Wiki", url: "https://wiki.randommath.com/" },
+      { title: "Random Math", url: "https://randommath.com/" },
+      { title: "Ice Fractal", url: "https://icefractal.com/" }
+    ];
+
+    const daftarweb = [
+      'https://pak-anang.blogspot.com/', 'https://www.defantri.com/', 'https://www.folderosn.com/',
+      'https://pronouncemath.blogspot.com/', 'https://www.bank-soal.id/', 'https://melajah-matematika.blogspot.com/',
+      'https://ahmadisroil.blogspot.com/', 'https://www.catatanmatematika.com/', 'https://mathsedideas.blogspot.com/',
+      'https://www.openalgebra.com/', 'https://www.trigcheatsheet.com/', 'https://maths-obsession.blogspot.com/',
+      'https://hasbiansyah-cahyadi.blogspot.com/', 'http://olimatik.blogspot.com/',
+      'articleLinks', 'stackexchange', 'mathoverflow', 'wikipedia'
+    ];
+
+    function appendJsonpScript(src) {
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      document.body.appendChild(s);
+    }
+
+    /* ================================================================
+       3. INDEPENDENT WALL & FLOOR THEMES + META-VARIATION RANDOMIZER
+    ================================================================ */
+    const DIVIDER_STYLES = [
+      'none', 'thin', 'thick', 'round', 'fluted', 'beveled',
+      'diamond-post', 'stepped', 'slit', 'accent-cap', 'banded', 'floating-cap'
+    ];
+    const FRAME_STYLES = [
+      'none', 'hairline', 'frame', 'corners', 'double', 'top-bot',
+      'wainscot', 'inset', 'arch-frame', 'side-pillars', 'dashed', 'dado-rail'
+    ];
+    const WALL_PATTERNS = [
+      'none', 'truchet', 'hex', 'waves', 'blueprint', 'arch', 'brick', 'chevron', 'diamond',
+      'polka', 'bauhaus', 'wood-slats', 'graph-nodes', 'triangles', 'concentric', 'plus-grid',
+      'stripes', 'voronoi', 'checker-skew', 'herringbone', 'maze-mini', 'sine-mesh', 'starburst',
+      'circuit', 'octagon-square', 'scales', 'halftone', 'crosshatch', 'mondrian', 'isometric-cubes', 'polar-rose'
+    ];
+    const WALL_OVERLAYS = ['none', 'none', 'fine-grid', 'dots', 'scanlines', 'speckle', 'diag-hatch', 'ghost-ring', 'band'];
+
+    const FLOOR_KINDS = [
+      'grass', 'dirt', 'sand', 'stone', 'snow', 'autumn', 'gravel', 'terracotta-tiles',
+      'checker', 'checker-warm', 'wood', 'parquet', 'terrazzo', 'mosaic', 'concrete',
+      'slate-tile', 'cobble', 'hex-tile', 'brick-floor', 'ice', 'carpet', 'moss-stone', 'marble', 'sandstone-slab'
+    ];
+    const FLOOR_ECOLOGIES = [
+      ['grass', 'dirt', 'moss-stone', 'gravel', 'cobble', 'autumn'],
+      ['stone', 'cobble', 'moss-stone', 'grass', 'gravel', 'slate-tile'],
+      ['wood', 'parquet', 'carpet', 'checker-warm', 'terracotta-tiles', 'brick-floor'],
+      ['sand', 'sandstone-slab', 'dirt', 'terracotta-tiles', 'gravel', 'brick-floor'],
+      ['snow', 'ice', 'slate-tile', 'stone', 'gravel', 'marble'],
+      ['concrete', 'terrazzo', 'marble', 'slate-tile', 'checker', 'hex-tile'],
+      ['terracotta-tiles', 'mosaic', 'terrazzo', 'checker-warm', 'marble', 'sandstone-slab'],
+      ['autumn', 'dirt', 'grass', 'cobble', 'wood', 'brick-floor'],
+      ['checker', 'checker-warm', 'hex-tile', 'terrazzo', 'mosaic', 'carpet']
+    ];
+    const FLOOR_DIST_MODES = ['border-trim', 'path-and-field', 'clustered-patches', 'center-inlay', 'checker-subzones'];
+
+    function buildRandomWallTheme() {
+      const palette = generateRandomPalette(5);
+      const primaryMotif = Math.random() < 0.12 ? 'none' : pickRandom(WALL_PATTERNS.slice(1));
+      const bgMode = primaryMotif === 'none'
+        ? pickRandom(['gradient', 'gradient', 'split-diag', 'split-h', 'split-v'])
+        : pickWeighted([{ v: 'solid', w: 28 }, { v: 'gradient', w: 48 }, { v: 'split-h', w: 8 }, { v: 'split-v', w: 8 }, { v: 'split-diag', w: 8 }]);
+      const metaMode = pickWeighted([{ v: 'cohesive', w: 45 }, { v: 'rotated-shift', w: 32 }, { v: 'eclectic', w: 23 }]);
+      const bgBase = palette[0], darkBg = hexLum(bgBase) < 0.45;
+      const frameColor = Math.random() < 0.45 ? pickRandom(palette) : shiftHex(bgBase, darkBg ? 0.4 : -0.36, -0.06);
+      const postColor = Math.random() < 0.58 ? shiftHex(palette[1] || bgBase, darkBg ? 0.12 : -0.22, -0.08) : (Math.random() < 0.5 ? '#201c2a' : '#ddd7cd');
+      const accentColor = Math.random() < 0.72 ? (palette[2] || getRandomHex()) : getRandomHex();
+      const capColor = Math.random() < 0.5 ? postColor : shiftHex(bgBase, darkBg ? 0.08 : -0.14);
+
+      const baseV = {
+        motif: primaryMotif, bgMode, bg: bgBase, colors: palette,
+        gradSpec: createPaletteGradientSpec(palette, true),
+        washSpec: Math.random() < 0.55 ? createPaletteGradientSpec(palette, true) : null,
+        washAlpha: randRange(0.14, 0.34),
+        overlay: pickRandom(WALL_OVERLAYS),
+        overlayAlpha: randRange(0.12, 0.3),
+        scale: getRandomInt(3, 6), rot90: 0, seed: Math.random() * 1000
+      };
+
+      const variants = [0, 1, 2, 3].map(idx => {
+        if (idx === 0 || metaMode === 'cohesive') return { ...baseV, seed: baseV.seed + idx * 17.3 };
+        if (metaMode === 'rotated-shift') {
+          const shifted = [...palette.slice(idx % 5), ...palette.slice(0, idx % 5)];
+          return {
+            ...baseV, colors: shifted, rot90: getRandomInt(0, 3),
+            scale: clamp(baseV.scale + (idx % 2 ? 1 : -1), 2, 7),
+            gradSpec: Math.random() < 0.45 ? createPaletteGradientSpec(shifted, true) : baseV.gradSpec,
+            seed: baseV.seed + idx * 31.7
+          };
+        }
+        const altPal = Math.random() < 0.4 ? shuffleArray(palette) : palette;
+        return {
+          ...baseV,
+          motif: Math.random() < 0.68 ? pickRandom(WALL_PATTERNS) : baseV.motif,
+          colors: altPal,
+          bgMode: Math.random() < 0.5 ? pickRandom(['solid', 'gradient', 'split-diag']) : baseV.bgMode,
+          overlay: Math.random() < 0.55 ? pickRandom(WALL_OVERLAYS) : baseV.overlay,
+          scale: getRandomInt(2, 7), rot90: getRandomInt(0, 3), seed: Math.random() * 1000
+        };
+      });
+
+      return {
+        palette, variants, metaMode,
+        frame: pickRandom(FRAME_STYLES), frameColor, frameAlpha: randRange(0.55, 0.9),
+        divider: pickRandom(DIVIDER_STYLES),
+        dividerW: randRange(0.75, 1.32), dividerH: randRange(-0.04, 0.24),
+        straightPosts: Math.random() < 0.42,
+        postColor, accentColor, capColor,
+        mapColor: hexToRgba(palette[2] || palette[0], 0.92)
+      };
+    }
+
+    function buildRandomFloorTheme(sky) {
+      const palette = generateRandomPalette(5);
+      let kinds = Math.random() < 0.78
+        ? shuffleArray(pickRandom(FLOOR_ECOLOGIES)).slice(0, getRandomInt(2, 4))
+        : shuffleArray(FLOOR_KINDS).slice(0, getRandomInt(2, 4));
+      if (sky && sky.hasSnow && Math.random() < 0.38 && !kinds.includes('snow')) kinds[0] = 'snow';
+      const colorMode = pickWeighted([{ v: 'natural-shifted', w: 42 }, { v: 'palette-tinted', w: 34 }, { v: 'vivid-random', w: 24 }]);
+      const subFloors = kinds.map((kind, i) => {
+        const colors = colorMode === 'vivid-random' ? generateRandomPalette(4)
+          : i === 0 ? palette : shuffleArray(palette).map(c => shiftHex(c, randRange(-0.09, 0.09), randRange(-0.08, 0.08)));
+        return {
+          kind, colorMode, colors,
+          gradSpec: Math.random() < 0.65 ? createPaletteGradientSpec(colors, true) : null,
+          gradAlpha: randRange(0.1, 0.26)
+        };
+      });
+      return {
+        palette, subFloors,
+        distMode: pickRandom(FLOOR_DIST_MODES),
+        regionGrad: createPaletteGradientSpec(palette, true),
+        gradStrength: Math.random() < 0.85 ? randRange(0.22, 0.5) : 0.08,
+        mapColor: hexToRgba(palette[0], 0.42)
+      };
+    }
+
+    /* ================================================================
+       4. SKY GENERATOR (DISTRIBUTIONS, AURORA, RAINBOW, WEATHER)
+    ================================================================ */
+    function generateRandomSky() {
+      const mood = pickWeighted([
+        { v: 'day', w: 18 }, { v: 'dawn', w: 14 }, { v: 'sunset', w: 16 },
+        { v: 'night', w: 14 }, { v: 'aurora-night', w: 10 }, { v: 'rain', w: 10 },
+        { v: 'snow', w: 6 }, { v: 'storm', w: 5 }, { v: 'surreal', w: 7 }
+      ]);
+      let top, upper, mid, bot, cloudRGB, cloudAlpha = 0.6, fogDens = 0.014;
+      let hasSun = false, sunColor = '#fff7d6', hasMoon = false, hasStars = false;
+      let hasMilky = false, hasMeteors = false, hasRain = false, hasSnow = false;
+      let hasLightning = false, hasAurora = false, hasRainbow = false, hasPlanet = false, hasFireflies = false;
+
+      if (mood === 'day') {
+        const h = wrapHue(randNormal(208, 22));
+        top = hslToHex(h + 4, clamp(randNormal(0.68, 0.14), 0.35, 0.92), clamp(randNormal(0.46, 0.08), 0.32, 0.62));
+        upper = hslToHex(h, clamp(randNormal(0.72, 0.12), 0.38, 0.92), clamp(randNormal(0.62, 0.08), 0.48, 0.78));
+        mid = hslToHex(h - 5, clamp(randNormal(0.68, 0.12), 0.32, 0.9), clamp(randNormal(0.75, 0.07), 0.62, 0.88));
+        bot = hslToHex(h + randNormal(-10, 15), clamp(randNormal(0.55, 0.16), 0.25, 0.82), clamp(randNormal(0.88, 0.05), 0.78, 0.96));
+        fogDens = randRange(0.009, 0.015); hasSun = Math.random() < 0.88;
+        sunColor = hslToHex(randNormal(46, 12), 0.92, 0.88);
+        cloudRGB = Math.random() < 0.75 ? '255,255,255' : '255,245,232'; cloudAlpha = randRange(0.45, 0.76);
+        hasRainbow = Math.random() < 0.36; hasPlanet = Math.random() < 0.14;
+      } else if (mood === 'dawn') {
+        const wH = wrapHue(randNormal(18, 28)), cH = wrapHue(randNormal(226, 26));
+        top = hslToHex(cH, clamp(randNormal(0.48, 0.14), 0.26, 0.78), clamp(randNormal(0.44, 0.09), 0.3, 0.6));
+        upper = hslToHex(cH + 18, clamp(randNormal(0.52, 0.14), 0.28, 0.8), clamp(randNormal(0.62, 0.08), 0.48, 0.78));
+        mid = hslToHex(wH - 18, clamp(randNormal(0.68, 0.14), 0.38, 0.9), clamp(randNormal(0.76, 0.06), 0.64, 0.88));
+        bot = hslToHex(wH + 14, clamp(randNormal(0.84, 0.1), 0.55, 0.96), clamp(randNormal(0.83, 0.05), 0.72, 0.94));
+        fogDens = randRange(0.012, 0.018); hasSun = Math.random() < 0.84;
+        sunColor = hslToHex(randNormal(36, 12), 0.95, 0.84);
+        cloudRGB = hslToRgb(wH, 0.75, 0.88).join(','); cloudAlpha = randRange(0.42, 0.68);
+        hasRainbow = Math.random() < 0.32; hasAurora = Math.random() < 0.14; hasFireflies = Math.random() < 0.24;
+      } else if (mood === 'sunset') {
+        const zH = wrapHue(randNormal(264, 32)), fH = wrapHue(randNormal(14, 24));
+        top = hslToHex(zH, clamp(randNormal(0.58, 0.15), 0.32, 0.85), clamp(randNormal(0.24, 0.07), 0.12, 0.38));
+        upper = hslToHex(zH + 36, clamp(randNormal(0.62, 0.14), 0.36, 0.88), clamp(randNormal(0.38, 0.08), 0.24, 0.52));
+        mid = hslToHex(fH - 18, clamp(randNormal(0.74, 0.13), 0.45, 0.94), clamp(randNormal(0.56, 0.08), 0.42, 0.68));
+        bot = hslToHex(fH + 22, clamp(randNormal(0.88, 0.08), 0.62, 0.98), clamp(randNormal(0.69, 0.07), 0.55, 0.82));
+        fogDens = randRange(0.012, 0.019); hasSun = Math.random() < 0.86;
+        sunColor = hslToHex(randNormal(34, 14), 0.96, 0.76);
+        cloudRGB = hslToRgb(fH + 14, 0.82, 0.76).join(','); cloudAlpha = randRange(0.42, 0.66);
+        hasStars = Math.random() < 0.55; hasRainbow = Math.random() < 0.26; hasAurora = Math.random() < 0.18; hasFireflies = Math.random() < 0.3;
+      } else if (mood === 'night' || mood === 'aurora-night') {
+        const h = wrapHue(randNormal(224, 36));
+        top = hslToHex(h, clamp(randNormal(0.62, 0.18), 0.28, 0.9), clamp(randNormal(0.05, 0.025), 0.02, 0.1));
+        upper = hslToHex(h + 8, clamp(randNormal(0.56, 0.16), 0.26, 0.86), clamp(randNormal(0.1, 0.03), 0.06, 0.18));
+        mid = hslToHex(h + 18, clamp(randNormal(0.5, 0.15), 0.22, 0.8), clamp(randNormal(0.16, 0.04), 0.1, 0.25));
+        bot = hslToHex(h + 24, clamp(randNormal(0.46, 0.16), 0.2, 0.78), clamp(randNormal(0.24, 0.06), 0.14, 0.34));
+        fogDens = randRange(0.013, 0.02); hasStars = true; hasMilky = Math.random() < 0.6;
+        hasMeteors = Math.random() < 0.4; hasMoon = Math.random() < 0.78;
+        hasAurora = mood === 'aurora-night' || Math.random() < 0.46;
+        hasRainbow = Math.random() < 0.18; hasPlanet = Math.random() < 0.38; hasFireflies = Math.random() < 0.44;
+      } else if (mood === 'rain') {
+        const h = wrapHue(randNormal(210, 26));
+        top = hslToHex(h, clamp(randNormal(0.2, 0.09), 0.06, 0.4), clamp(randNormal(0.28, 0.06), 0.18, 0.42));
+        upper = hslToHex(h, clamp(randNormal(0.18, 0.08), 0.06, 0.38), clamp(randNormal(0.39, 0.06), 0.28, 0.52));
+        mid = hslToHex(h, clamp(randNormal(0.16, 0.08), 0.05, 0.34), clamp(randNormal(0.49, 0.06), 0.36, 0.62));
+        bot = hslToHex(h + 6, clamp(randNormal(0.14, 0.07), 0.05, 0.32), clamp(randNormal(0.62, 0.06), 0.48, 0.74));
+        fogDens = randRange(0.018, 0.026); hasRain = true;
+        cloudRGB = hslToRgb(h, 0.14, 0.32).join(','); cloudAlpha = randRange(0.45, 0.68);
+        hasRainbow = Math.random() < 0.46;
+      } else if (mood === 'snow') {
+        const h = wrapHue(randNormal(212, 22));
+        top = hslToHex(h, clamp(randNormal(0.26, 0.1), 0.1, 0.48), clamp(randNormal(0.56, 0.08), 0.42, 0.7));
+        upper = hslToHex(h, clamp(randNormal(0.24, 0.09), 0.08, 0.44), clamp(randNormal(0.68, 0.07), 0.56, 0.8));
+        mid = hslToHex(h + 6, clamp(randNormal(0.22, 0.1), 0.08, 0.42), clamp(randNormal(0.79, 0.06), 0.68, 0.9));
+        bot = hslToHex(h - 10, clamp(randNormal(0.2, 0.1), 0.06, 0.4), clamp(randNormal(0.9, 0.04), 0.82, 0.97));
+        fogDens = randRange(0.016, 0.024); hasSnow = true;
+        cloudRGB = '246,250,255'; cloudAlpha = randRange(0.52, 0.75);
+        hasAurora = Math.random() < 0.24; hasRainbow = Math.random() < 0.18;
+      } else if (mood === 'storm') {
+        const h = wrapHue(randNormal(234, 28));
+        top = hslToHex(h, clamp(randNormal(0.28, 0.1), 0.12, 0.48), clamp(randNormal(0.11, 0.04), 0.06, 0.18));
+        upper = hslToHex(h, clamp(randNormal(0.26, 0.1), 0.1, 0.46), clamp(randNormal(0.18, 0.04), 0.12, 0.26));
+        mid = hslToHex(h, clamp(randNormal(0.24, 0.1), 0.08, 0.42), clamp(randNormal(0.26, 0.05), 0.18, 0.36));
+        bot = hslToHex(h + 10, clamp(randNormal(0.2, 0.09), 0.08, 0.38), clamp(randNormal(0.36, 0.06), 0.24, 0.48));
+        fogDens = randRange(0.019, 0.027); hasRain = true; hasLightning = true;
+        cloudRGB = hslToRgb(h, 0.2, 0.14).join(','); cloudAlpha = randRange(0.54, 0.76);
+      } else {
+        const h0 = Math.random() * 360, shift = pickRandom([38, 65, 110, 150, 195, -55]);
+        const dk = Math.random() < 0.48;
+        top = hslToHex(h0, randRange(0.45, 0.88), dk ? randRange(0.07, 0.2) : randRange(0.35, 0.62));
+        upper = hslToHex(h0 + shift * 0.35, randRange(0.45, 0.88), dk ? randRange(0.14, 0.3) : randRange(0.5, 0.74));
+        mid = hslToHex(h0 + shift * 0.7, randRange(0.5, 0.92), dk ? randRange(0.24, 0.44) : randRange(0.62, 0.84));
+        bot = hslToHex(h0 + shift, randRange(0.52, 0.95), dk ? randRange(0.34, 0.58) : randRange(0.74, 0.92));
+        fogDens = randRange(0.011, 0.018); hasStars = dk || Math.random() < 0.35; hasMilky = dk && Math.random() < 0.5;
+        hasSun = !dk && Math.random() < 0.78; sunColor = hslToHex(h0 + shift + 20, 0.95, 0.86);
+        hasMoon = dk && Math.random() < 0.7; hasAurora = Math.random() < 0.52; hasRainbow = Math.random() < 0.5;
+        hasPlanet = Math.random() < 0.55; hasFireflies = Math.random() < 0.38;
+        cloudRGB = hslToRgb(h0 + shift * 0.85, 0.65, dk ? 0.42 : 0.9).join(','); cloudAlpha = randRange(0.38, 0.68);
+      }
+
+      const fogHex = lerpHex(mid, bot, 0.58);
+      const auroraColors = hasAurora ? (() => {
+        const pre = [null, ['#00ffaf', '#7d5aff', '#00d2ff'], ['#38f9d7', '#43e97b', '#fa709a'], ['#ff5f9e', '#9b5de5', '#00bbf9'], ['#52ffae', '#2ec4b6', '#ff9f1c'], ['#a2f3ff', '#b565ff', '#ff77aa']];
+        const p = pickRandom(pre);
+        if (p) return p.map(c => shiftHex(c, randRange(-0.08, 0.08)));
+        const h = Math.random() * 360, sp = randRange(50, 175);
+        return [hslToHex(h, 0.88, 0.64), hslToHex(h + sp * 0.55, 0.88, 0.62), hslToHex(h + sp, 0.84, 0.66)];
+      })() : [];
+
+      const rainbowColors = hasRainbow ? ((mood === 'surreal' && Math.random() < 0.4)
+        ? Array.from({ length: 7 }, (_, i) => hslToHex(Math.random() * 360 + i * 44, 0.88, 0.64))
+        : ['#ff3b3b', '#ff9421', '#ffe63b', '#41d962', '#26a5ff', '#5856d6', '#b84dff']) : [];
+
+      return {
+        mood, isDark: hexLum(top) * 0.4 + hexLum(mid) * 0.6 < 0.42,
+        top, upper, mid, bot, fog: hexToInt(fogHex), fogHex, fogDens,
+        hasSun, sunColor, hasMoon, hasStars, hasMilky, hasMeteors,
+        hasRain, hasSnow, hasLightning, hasAurora, auroraColors,
+        hasRainbow, hasDoubleRainbow: hasRainbow && Math.random() < 0.35, rainbowColors,
+        rainbowIsMoonbow: mood === 'night' || mood === 'aurora-night',
+        hasPlanet, hasFireflies, cloudRGB, cloudAlpha, glowAzimuth: Math.random()
+      };
+    }
+
+    function drawSoftPuff(ctx, W, cx, cy, rx, ry, rgb, alpha) {
+      wrapOffsets(W, ox => {
+        const x = cx + ox;
+        if (x + rx * 1.4 < 0 || x - rx * 1.4 > W) return;
+        ctx.save(); ctx.translate(x, cy); ctx.scale(1, ry / rx);
+        const g = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+        g.addColorStop(0, `rgba(${rgb},${alpha})`);
+        g.addColorStop(0.45, `rgba(${rgb},${alpha * 0.55})`);
+        g.addColorStop(0.82, `rgba(${rgb},${alpha * 0.14})`);
+        g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+    }
+
+    function createSkyTexture(sky) {
+      const W = 1024, H = 512, c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, sky.top); g.addColorStop(0.19, sky.upper); g.addColorStop(0.36, sky.mid);
+      g.addColorStop(0.5, sky.bot); g.addColorStop(0.58, sky.fogHex); g.addColorStop(1, sky.fogHex);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      const gx = sky.glowAzimuth * W;
+      drawSoftPuff(ctx, W, gx, H * 0.45, W * 0.28, H * 0.18, hexToRgb(sky.hasSun ? sky.sunColor : lerpHex(sky.mid, sky.bot, 0.7)).join(','), sky.isDark ? 0.14 : 0.22);
+
+      if (sky.hasMilky) {
+        const ph = Math.random() * 6.28, a = hexToRgb(hslToHex(Math.random() * 360, 0.65, 0.74)).join(','), b = hexToRgb(hslToHex(Math.random() * 360, 0.6, 0.76)).join(',');
+        for (let i = 0; i < 44; i++) {
+          const x = (i / 44) * W, y = H * (0.24 + 0.09 * Math.sin((x / W) * 6.28 + ph)), r = 34 + Math.random() * 34;
+          drawSoftPuff(ctx, W, x, y, r, r * 0.52, i % 2 ? a : b, randRange(0.045, 0.1));
+        }
+      }
+      if (sky.hasStars) {
+        const n = sky.isDark ? getRandomInt(280, 420) : getRandomInt(55, 110);
+        const tints = ['255,255,255', '210,230,255', '255,244,214', '255,214,230'];
+        for (let i = 0; i < n; i++) {
+          const sx = Math.random() * W, sy = 10 + Math.random() * (sky.isDark ? H * 0.46 : H * 0.26);
+          const r = Math.random() < 0.1 ? 1.9 : 0.9 + Math.random() * 0.4;
+          ctx.fillStyle = `rgba(${pickRandom(tints)},${(sky.isDark ? 0.35 : 0.22) + Math.random() * 0.65})`;
+          wrapOffsets(W, ox => { if (sx + ox >= -4 && sx + ox <= W + 4) { ctx.beginPath(); ctx.arc(sx + ox, sy, r, 0, 6.283); ctx.fill(); } });
+        }
+      }
+      if (sky.hasMeteors) {
+        for (let i = 0; i < getRandomInt(2, 5); i++) {
+          const x = Math.random() * W, y = 26 + Math.random() * H * 0.26, dx = (Math.random() < 0.5 ? 1 : -1) * randRange(36, 78), dy = randRange(18, 42);
+          wrapOffsets(W, ox => {
+            const mg = ctx.createLinearGradient(x + ox, y, x + ox - dx, y - dy);
+            mg.addColorStop(0, 'rgba(255,255,255,0.85)'); mg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = mg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + ox, y); ctx.lineTo(x + ox - dx, y - dy); ctx.stroke();
+          });
+        }
+      }
+      if (sky.hasSun) {
+        const sunY = H * randRange(0.19, 0.41), r = randRange(74, 114), sr = hexToRgb(sky.sunColor).join(',');
+        wrapOffsets(W, ox => {
+          const x = gx + ox; if (x + r < 0 || x - r > W) return;
+          const halo = ctx.createRadialGradient(x, sunY, 6, x, sunY, r);
+          halo.addColorStop(0, 'rgba(255,255,248,0.98)'); halo.addColorStop(0.22, sky.sunColor);
+          halo.addColorStop(0.55, `rgba(${sr},0.22)`); halo.addColorStop(1, `rgba(${sr},0)`);
+          ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, sunY, r, 0, 6.283); ctx.fill();
+        });
+      }
+      if (sky.hasMoon) {
+        const mx = (gx + W * 0.5) % W, my = H * randRange(0.17, 0.34), mr = randRange(12, 20), cres = Math.random() < 0.48;
+        wrapOffsets(W, ox => {
+          const x = mx + ox; if (x + 74 < 0 || x - 74 > W) return;
+          const gl = ctx.createRadialGradient(x, my, 6, x, my, 74);
+          gl.addColorStop(0, 'rgba(244,250,255,0.88)'); gl.addColorStop(0.3, 'rgba(210,226,255,0.24)'); gl.addColorStop(1, 'rgba(210,226,255,0)');
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, my, 74, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#f6f9ff'; ctx.beginPath(); ctx.arc(x, my, mr, 0, 6.283); ctx.fill();
+          if (cres) { ctx.fillStyle = sky.upper; ctx.beginPath(); ctx.arc(x + mr * 0.46, my - mr * 0.14, mr * 0.86, 0, 6.283); ctx.fill(); }
+        });
+      }
+      if (sky.cloudRGB && Math.random() < 0.86) {
+        const count = (sky.hasRain || sky.hasSnow) ? getRandomInt(32, 46) : getRandomInt(14, 28);
+        const wispy = Math.random() < 0.35;
+        for (let i = 0; i < count; i++) {
+          const cx = Math.random() * W, cy = H * (0.14 + Math.random() * 0.3);
+          const rx = wispy ? randRange(80, 150) : randRange(50, 96), ry = wispy ? randRange(8, 16) : randRange(18, 28);
+          drawSoftPuff(ctx, W, cx, cy, rx, ry, sky.cloudRGB, sky.cloudAlpha * randRange(0.55, 1));
+          for (let p = 0; p < getRandomInt(1, 2); p++) {
+            drawSoftPuff(ctx, W, (cx + (Math.random() - 0.5) * rx + W) % W, cy + (Math.random() - 0.5) * ry * 0.5, rx * randRange(0.5, 0.78), ry * randRange(0.6, 0.9), sky.cloudRGB, sky.cloudAlpha * 0.7);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    function createAuroraTexture(c1, c2, c3) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      const v = ctx.createLinearGradient(0, 128, 0, 0);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.2, hexToRgba(c1, 0.72));
+      v.addColorStop(0.55, hexToRgba(c2, 0.58)); v.addColorStop(0.84, hexToRgba(c3 || c2, 0.3)); v.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = v;
+      const freq = randRange(0.05, 0.14), ph = Math.random() * 6.28;
+      for (let x = 0; x < 256; x += 5) { ctx.globalAlpha = 0.22 + 0.58 * Math.sin(x * freq + ph) ** 2; ctx.fillRect(x, 0, 4, 128); }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-in';
+      const h = ctx.createLinearGradient(0, 0, 256, 0);
+      h.addColorStop(0, 'rgba(255,255,255,0)'); h.addColorStop(0.18, '#fff'); h.addColorStop(0.82, '#fff'); h.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = h; ctx.fillRect(0, 0, 256, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createRainbowTexture(colors, innerRatio, maxAlpha, reverse) {
+      const S = 512, c = document.createElement('canvas'); c.width = S; c.height = S;
+      const ctx = c.getContext('2d'), cx = S / 2, cy = S / 2, oR = S * 0.5, iR = oR * innerRatio;
+      const cols = reverse ? [...colors].reverse() : colors;
+      const g = ctx.createRadialGradient(cx, cy, iR, cx, cy, oR);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      cols.forEach((col, i) => g.addColorStop(0.08 + (i / (cols.length - 1)) * 0.84, hexToRgba(col, maxAlpha)));
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, oR, Math.PI, 0, false); ctx.lineTo(cx + iR, cy); ctx.arc(cx, cy, iR, 0, Math.PI, true); ctx.closePath(); ctx.fill();
+      ctx.globalCompositeOperation = 'destination-in';
+      const fy = ctx.createLinearGradient(0, cy - oR * 0.35, 0, cy);
+      fy.addColorStop(0, '#fff'); fy.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = fy; ctx.fillRect(0, 0, S, S);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createPlanetTexture(cA, cB, ring) {
+      const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S;
+      const ctx = c.getContext('2d'), cx = 128, cy = 128, r = 64;
+      const drawRing = (s, e, lw, al) => {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.32); ctx.scale(1, 0.26);
+        ctx.strokeStyle = hexToRgba(cB, al); ctx.lineWidth = lw;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.65, s, e); ctx.stroke(); ctx.restore();
+      };
+      if (ring) drawRing(Math.PI, 0, 22, 0.52);
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.clip();
+      const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      g.addColorStop(0, cA); g.addColorStop(0.55, cB); g.addColorStop(1, shiftHex(cA, -0.35));
+      ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      for (let y = cy - r; y < cy + r; y += 10) { ctx.fillStyle = `rgba(255,255,255,${randRange(0.03, 0.14)})`; ctx.fillRect(cx - r, y, r * 2, randRange(2, 6)); }
+      ctx.restore();
+      if (ring) drawRing(0, Math.PI, 18, 0.72);
+      return new THREE.CanvasTexture(c);
+    }
+
+    /* ================================================================
+       5. FLOOR TEXTURES (24 TYPES) & WATER PUDDLES
+    ================================================================ */
+    function resolveFloorColors(sub, defs) {
+      if (sub.colorMode === 'natural-shifted') {
+        const dH = randNormal(0, 12);
+        return defs.map(hex => shiftHex(hex, randRange(-0.06, 0.06), randRange(-0.08, 0.08), dH));
+      }
+      const p = sub.colors;
+      return [p[0] || defs[0], p[1] || defs[1] || shiftHex(p[0], 0.14), p[2] || defs[2] || shiftHex(p[0], -0.14), p[3] || defs[3] || shiftHex(p[1] || p[0], 0.18)];
+    }
+
+    function createGroundTexture(sub, rx = 1, ry = 1) {
+      const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S;
+      const ctx = c.getContext('2d'), kind = sub.kind;
+
+      if (kind === 'grass') {
+        const p = resolveFloorColors(sub, ['#4f8b42', '#65a64d', '#3a6e31', '#fff5b8']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 40; i++) {
+          const x = Math.random() * S, y = Math.random() * S, r = 12 + Math.random() * 18;
+          ctx.fillStyle = hexToRgba(i % 2 ? p[1] : p[2], 0.28);
+          wrapOffsets2D(S, S, (ox, oy) => { ctx.beginPath(); ctx.arc(x + ox, y + oy, r, 0, 6.283); ctx.fill(); });
+        }
+        for (let i = 0; i < 300; i++) {
+          const x = Math.random() * S, y = Math.random() * S;
+          ctx.strokeStyle = i % 3 ? p[1] : p[2]; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * 4, y - 4 - Math.random() * 5); ctx.stroke();
+        }
+        for (let i = 0; i < 12; i++) { ctx.fillStyle = i % 2 ? p[3] : '#fff'; ctx.beginPath(); ctx.arc(Math.random() * S, Math.random() * S, 1.9, 0, 6.283); ctx.fill(); }
+      } else if (kind === 'dirt') {
+        const p = resolveFloorColors(sub, ['#825a3c', '#9a704c', '#543420', '#a87d56']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 55; i++) {
+          const x = Math.random() * S, y = Math.random() * S; ctx.fillStyle = hexToRgba(i % 2 ? p[1] : p[2], 0.26);
+          wrapOffsets2D(S, S, (ox, oy) => { ctx.beginPath(); ctx.ellipse(x + ox, y + oy, 14, 8, 0.4, 0, 6.283); ctx.fill(); });
+        }
+        for (let i = 0; i < 180; i++) { ctx.fillStyle = pickRandom(p); ctx.fillRect(Math.random() * S, Math.random() * S, 2.5, 2.5); }
+      } else if (kind === 'sand') {
+        const p = resolveFloorColors(sub, ['#d9b77c', '#c49a5e', '#fff4d2', '#a6804a']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = hexToRgba(p[1], 0.42); ctx.lineWidth = 4;
+        for (let y = 0; y < S; y += 16) {
+          ctx.beginPath(); for (let x = 0; x <= S; x += 8) { const wy = y + Math.sin((x / S) * 6.283) * 4; if (x === 0) ctx.moveTo(x, wy); else ctx.lineTo(x, wy); } ctx.stroke();
+        }
+        for (let i = 0; i < 200; i++) { ctx.fillStyle = hexToRgba(i % 2 ? p[2] : p[3], 0.35); ctx.fillRect(Math.random() * S, Math.random() * S, 2, 2); }
+      } else if (kind === 'stone' || kind === 'moss-stone') {
+        const p = resolveFloorColors(sub, ['#535d5a', '#7c8486', '#92989b', '#547e48']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let r = 0; r < 8; r++) for (let col = -1; col < 5; col++) {
+          ctx.fillStyle = shiftHex(p[1 + ((r + col + 4) % 2)], randRange(-0.07, 0.07));
+          ctx.fillRect(col * 64 + (r % 2) * 32 + 3, r * 32 + 3, 58, 26);
+        }
+        for (let i = 0; i < (kind === 'moss-stone' ? 90 : 26); i++) { ctx.fillStyle = hexToRgba(p[3], kind === 'moss-stone' ? 0.46 : 0.25); ctx.fillRect(Math.random() * S, Math.random() * S, randRange(6, 14), randRange(3, 7)); }
+      } else if (kind === 'snow') {
+        const p = resolveFloorColors(sub, ['#e7eff7', '#ffffff', '#b6cee8', '#d2e2f2']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 36; i++) {
+          const x = Math.random() * S, y = Math.random() * S; ctx.fillStyle = hexToRgba(i % 2 ? p[1] : p[2], 0.45);
+          wrapOffsets2D(S, S, (ox, oy) => { ctx.beginPath(); ctx.ellipse(x + ox, y + oy, 22, 10, 0.25, 0, 6.283); ctx.fill(); });
+        }
+        for (let i = 0; i < 95; i++) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.random() * S, Math.random() * S, 2, 2); }
+      } else if (kind === 'ice') {
+        const p = resolveFloorColors(sub, ['#9fd5f0', '#d8f1ff', '#5fa4cc', '#ffffff']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = hexToRgba(p[3], 0.52); ctx.lineWidth = 2;
+        for (let i = 0; i < 12; i++) { const x = Math.random() * S, y = Math.random() * S; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + randRange(-55, 55), y + randRange(-55, 55)); ctx.stroke(); }
+        ctx.fillStyle = hexToRgba(p[1], 0.35); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(S * 0.55, 0); ctx.lineTo(0, S * 0.55); ctx.closePath(); ctx.fill();
+      } else if (kind === 'autumn') {
+        const p = resolveFloorColors(sub, ['#624532', '#c95b2b', '#e08d32', '#d9a73b']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 180; i++) {
+          const x = Math.random() * S, y = Math.random() * S; ctx.fillStyle = pickRandom([p[1], p[2], p[3], shiftHex(p[1], -0.14)]);
+          const rr = 4 + Math.random() * 5, rot = Math.random() * Math.PI;
+          wrapOffsets2D(S, S, (ox, oy) => { if (x + ox > -10 && x + ox < S + 10 && y + oy > -10 && y + oy < S + 10) { ctx.beginPath(); ctx.ellipse(x + ox, y + oy, rr, rr * 0.55, rot, 0, 6.283); ctx.fill(); } });
+        }
+      } else if (kind === 'terracotta-tiles' || kind === 'brick-floor') {
+        const p = resolveFloorColors(sub, kind === 'terracotta-tiles' ? ['#917866', '#c97b59', '#b86c4d', '#d38a66'] : ['#706a64', '#a4523b', '#b5634b', '#8d432e']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        const rows = kind === 'terracotta-tiles' ? 4 : 8, cols = 4, bh = S / rows, bw = S / cols, g = 3.5;
+        for (let r = 0; r < rows; r++) for (let col = -1; col <= cols; col++) {
+          const off = kind === 'brick-floor' && r % 2 ? -bw / 2 : 0;
+          ctx.fillStyle = p[1 + ((r * 3 + col + 8) % 3)];
+          ctx.fillRect(col * bw + off + g / 2, r * bh + g / 2, bw - g, bh - g);
+        }
+      } else if (kind === 'checker' || kind === 'checker-warm') {
+        const p = resolveFloorColors(sub, kind === 'checker' ? ['#dce2ec', '#3a4f70', '#fff', '#000'] : ['#f5eadc', '#c9888a', '#fff', '#000']);
+        const sz = S / 4;
+        for (let r = 0; r < 4; r++) for (let col = 0; col < 4; col++) { ctx.fillStyle = (r + col) % 2 ? p[1] : p[0]; ctx.fillRect(col * sz, r * sz, sz, sz); }
+      } else if (kind === 'wood') {
+        const p = resolveFloorColors(sub, ['#6d4b2d', '#8c6239', '#7d5530', '#966b41']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let r = 0; r < 8; r++) {
+          const sp = (r % 2 ? 0.65 : 0.35) * S, rh = S / 8;
+          ctx.fillStyle = p[1 + (r % 3)]; ctx.fillRect(0, r * rh + 1, sp - 2, rh - 2);
+          ctx.fillStyle = p[1 + ((r + 2) % 3)]; ctx.fillRect(sp, r * rh + 1, S - sp - 2, rh - 2);
+        }
+      } else if (kind === 'parquet') {
+        const p = resolveFloorColors(sub, ['#946b42', '#7e5834', '#a0764b', '#875f39']), sz = S / 4;
+        for (let r = 0; r < 4; r++) for (let col = 0; col < 4; col++) for (let k = 0; k < 4; k++) {
+          ctx.fillStyle = p[(r + col + k) % 4];
+          if ((r + col) % 2) ctx.fillRect(col * sz + 1, r * sz + k * (sz / 4) + 1, sz - 2, sz / 4 - 2);
+          else ctx.fillRect(col * sz + k * (sz / 4) + 1, r * sz + 1, sz / 4 - 2, sz - 2);
+        }
+      } else if (kind === 'terrazzo') {
+        const p = resolveFloorColors(sub, ['#e7e2da', '#e63946', '#1d3557', '#2a9d8f']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 140; i++) {
+          const x = Math.random() * S, y = Math.random() * S, r = 2 + Math.random() * 6;
+          ctx.fillStyle = pickRandom([p[1], p[2], p[3], shiftHex(p[1], 0.14), '#3d3935']);
+          ctx.beginPath();
+          for (let k = 0; k < 4; k++) { const a = (k / 4) * 6.283 + Math.random() * 0.6; if (k === 0) ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+          ctx.closePath(); ctx.fill();
+        }
+      } else if (kind === 'mosaic') {
+        const p = resolveFloorColors(sub, ['#d3dedd', '#e8f5f3', '#bfe1dc', '#88c6be']), sz = S / 8;
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let r = 0; r < 8; r++) for (let col = 0; col < 8; col++) {
+          ctx.fillStyle = p[1 + ((r * 5 + col * 3) % 3)]; ctx.fillRect(col * sz + 1.2, r * sz + 1.2, sz - 2.4, sz - 2.4);
+        }
+      } else if (kind === 'concrete') {
+        const p = resolveFloorColors(sub, ['#c4c8cc', '#d4d8dc', '#8a9096', '#5c6066']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 70; i++) { ctx.fillStyle = hexToRgba(i % 2 ? p[1] : p[2], 0.14); ctx.beginPath(); ctx.arc(Math.random() * S, Math.random() * S, 6 + Math.random() * 18, 0, 6.283); ctx.fill(); }
+        ctx.strokeStyle = hexToRgba(p[3], 0.44); ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, S - 3, S - 3);
+        ctx.beginPath(); ctx.moveTo(S / 2, 0); ctx.lineTo(S / 2, S); ctx.moveTo(0, S / 2); ctx.lineTo(S, S / 2); ctx.stroke();
+      } else if (kind === 'slate-tile' || kind === 'sandstone-slab') {
+        const p = resolveFloorColors(sub, kind === 'slate-tile' ? ['#24272b', '#363b42', '#2f343a', '#3d434b'] : ['#b69973', '#d9c099', '#cfa97b', '#e2cb9f']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let r = 0; r < 2; r++) for (let col = 0; col < 2; col++) { ctx.fillStyle = p[1 + ((r * 2 + col) % 3)]; ctx.fillRect(col * 128 + 3, r * 128 + 3, 122, 122); }
+      } else if (kind === 'cobble') {
+        const p = resolveFloorColors(sub, ['#5e5a54', '#8e8a83', '#7a756f', '#a19b93']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let r = 0; r < 6; r++) for (let col = -1; col < 7; col++) {
+          ctx.fillStyle = p[1 + ((r * 3 + col + 8) % 3)];
+          ctx.beginPath(); ctx.ellipse(col * (S / 6) + (r % 2) * (S / 12) + randRange(-3, 3), (r + 0.5) * (S / 6), randRange(15, 19), randRange(14, 17), randRange(-0.2, 0.2), 0, 6.283); ctx.fill();
+        }
+      } else if (kind === 'hex-tile') {
+        const p = resolveFloorColors(sub, ['#d6d1ca', '#4e78a6', '#eef5fb', '#e09f3e']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        const r = 24, dx = Math.sqrt(3) * r, dy = 1.5 * r;
+        for (let row = -1; row * dy < S + r; row++) for (let col = -1; col * dx < S + r; col++) {
+          const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+          ctx.fillStyle = p[1 + ((row + col + 10) % 3)]; ctx.beginPath();
+          for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k - Math.PI / 6; if (k === 0) ctx.moveTo(cx + (r - 2) * Math.cos(a), cy + (r - 2) * Math.sin(a)); else ctx.lineTo(cx + (r - 2) * Math.cos(a), cy + (r - 2) * Math.sin(a)); }
+          ctx.closePath(); ctx.fill();
+        }
+      } else if (kind === 'carpet') {
+        const p = resolveFloorColors(sub, ['#563452', '#7a4d75', '#d9a4c7', '#40243d']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = hexToRgba(p[2], 0.35); ctx.lineWidth = 3; ctx.strokeRect(10, 10, S - 20, S - 20);
+        ctx.strokeStyle = hexToRgba(p[1], 0.52); for (let i = 0; i < S; i += 16) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, S); ctx.stroke(); }
+        ctx.fillStyle = hexToRgba(p[2], 0.28); ctx.beginPath(); ctx.moveTo(128, 24); ctx.lineTo(232, 128); ctx.lineTo(128, 232); ctx.lineTo(24, 128); ctx.closePath(); ctx.fill();
+      } else if (kind === 'marble') {
+        const p = resolveFloorColors(sub, ['#f0f1f4', '#b4bcc9', '#7d8799', '#e3e5ec']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S); ctx.strokeStyle = hexToRgba(p[2], 0.32); ctx.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) { let x = Math.random() * S, y = 0; ctx.beginPath(); ctx.moveTo(x, y); while (y < S) { y += 32; x += randRange(-38, 38); ctx.lineTo(x, y); } ctx.stroke(); }
+      } else {
+        const p = resolveFloorColors(sub, ['#7e7d78', '#63615c', '#99958d', '#a9a499']);
+        ctx.fillStyle = p[0]; ctx.fillRect(0, 0, S, S);
+        for (let i = 0; i < 420; i++) { ctx.fillStyle = pickRandom(p); ctx.fillRect(Math.random() * S, Math.random() * S, 2 + Math.random() * 3.5, 2.5); }
+      }
+
+      if (sub.gradSpec) {
+        ctx.save(); ctx.globalAlpha = sub.gradAlpha || 0.16;
+        paintGradient(ctx, S, S, { ...sub.gradSpec, type: 'radial-gradient', randX: 50, randY: 50 });
+        ctx.restore();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rx, ry);
+      return tex;
+    }
+
+    function createPuddleTexture(sky) {
+      const S = 256, c = document.createElement('canvas'); c.width = S; c.height = S;
+      const ctx = c.getContext('2d'), cx = 128, cy = 128, pts = [];
+      const bR = S * randRange(0.28, 0.36), a1 = randRange(0.08, 0.16), p1 = Math.random() * 6.28, a2 = randRange(0.05, 0.12), p2 = Math.random() * 6.28;
+      for (let i = 0; i < 28; i++) {
+        const th = (i / 28) * 6.283, r = bR * (1 + a1 * Math.sin(th * 2 + p1) + a2 * Math.sin(th * 3 + p2));
+        pts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r]);
+      }
+      const trace = sc => {
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => { const sx = cx + (x - cx) * sc, sy = cy + (y - cy) * sc; if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy); });
+        ctx.closePath();
+      };
+      ctx.save(); trace(1.13); ctx.fillStyle = sky.hasSnow ? 'rgba(180,210,235,0.28)' : 'rgba(10,14,20,0.3)'; ctx.fill(); ctx.restore();
+      ctx.save(); trace(1); ctx.clip();
+      const wg = ctx.createLinearGradient(0, 0, S, S);
+      if (sky.hasSnow) { wg.addColorStop(0, '#c8ecff'); wg.addColorStop(0.5, '#7ec8f0'); wg.addColorStop(1, '#e6f6ff'); }
+      else { wg.addColorStop(0, lerpHex(sky.top, '#0f1c2e', 0.25)); wg.addColorStop(0.5, lerpHex(sky.mid, sky.bot, 0.4)); wg.addColorStop(1, sky.bot); }
+      ctx.fillStyle = wg; ctx.fillRect(0, 0, S, S);
+      if (sky.hasAurora && sky.auroraColors.length >= 2) {
+        const ag = ctx.createLinearGradient(0, 40, S, 210);
+        ag.addColorStop(0, hexToRgba(sky.auroraColors[0], 0.34)); ag.addColorStop(1, hexToRgba(sky.auroraColors[1], 0.34));
+        ctx.fillStyle = ag; ctx.fillRect(0, 0, S, S);
+      }
+      if (sky.hasRainbow && sky.rainbowColors.length >= 3) {
+        const rg = ctx.createLinearGradient(40, 0, 210, S);
+        sky.rainbowColors.forEach((col, i) => rg.addColorStop(i / (sky.rainbowColors.length - 1), hexToRgba(col, 0.16)));
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, S, S);
+      }
+      const sp = ctx.createRadialGradient(102, 100, 4, 102, 100, 74);
+      sp.addColorStop(0, 'rgba(255,255,255,0.44)'); sp.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sp; ctx.fillRect(0, 0, S, S);
+      ctx.strokeStyle = 'rgba(255,255,255,0.24)'; ctx.lineWidth = 3; trace(0.92); ctx.stroke();
+      ctx.restore();
+      return new THREE.CanvasTexture(c);
+    }
+
+    /* ================================================================
+       6. WALL 2×2 META-VARIATION ATLAS, FRAMES, CARDS & MEDIA
+    ================================================================ */
+    function paintGradient(ctx, w, h, spec) {
+      if (!spec || !spec.colors || spec.colors.length === 1) {
+        ctx.fillStyle = (spec && spec.colors && spec.colors[0]) || '#5f4b8b'; ctx.fillRect(0, 0, w, h); return;
+      }
+      let g;
+      if (spec.type === 'radial-gradient') g = ctx.createRadialGradient((spec.randX / 100) * w, (spec.randY / 100) * h, 4, (spec.randX / 100) * w, (spec.randY / 100) * h, Math.hypot(w, h) * 0.72);
+      else if (spec.type === 'conic-gradient' && typeof ctx.createConicGradient === 'function') g = ctx.createConicGradient(((spec.angle - 90) * Math.PI) / 180, (spec.randX / 100) * w, (spec.randY / 100) * h);
+      else {
+        const rad = ((spec.angle - 90) * Math.PI) / 180, hd = Math.hypot(w, h) * 0.52;
+        g = ctx.createLinearGradient(w / 2 - Math.cos(rad) * hd, h / 2 - Math.sin(rad) * hd, w / 2 + Math.cos(rad) * hd, h / 2 + Math.sin(rad) * hd);
+      }
+      const list = spec.type === 'conic-gradient' && spec.wrapConic ? [...spec.colors, spec.colors[0]] : spec.colors;
+      list.forEach((col, i) => g.addColorStop(i / Math.max(1, list.length - 1), col));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+
+    function wrapTextLines(ctx, text, maxW, maxLines) {
+      const words = String(text || '').split(/\s+/).filter(Boolean), lines = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else { if (cur) lines.push(cur); cur = w; if (lines.length === maxLines - 1) break; }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length > maxLines) lines.length = maxLines;
+      if (lines.length === maxLines && lines.join(' ').length < String(text).trim().length) {
+        let last = lines[maxLines - 1];
+        while (last.length > 4 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1).trim();
+        lines[maxLines - 1] = last + '…';
+      }
+      return lines;
+    }
+
+    function seededRng(seed) {
+      let s = Math.sin(seed + 1.234) * 10000;
+      return () => { s = Math.sin(s * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+    }
+
+    function paintWallTile(ctx, W, H, v) {
+      const rng = seededRng(v.seed || 1), cols = v.colors;
+      const c0 = cols[1] || '#6c5ce7', c1 = cols[2] || '#ffeaa7', c2 = cols[3] || '#00cec9', n = clamp(v.scale || 4, 2, 8);
+
+      if (v.bgMode === 'gradient') paintGradient(ctx, W, H, v.gradSpec);
+      else if (v.bgMode === 'split-h') { ctx.fillStyle = cols[0]; ctx.fillRect(0, 0, W, H * 0.52); ctx.fillStyle = c0; ctx.fillRect(0, H * 0.52, W, H * 0.48); }
+      else if (v.bgMode === 'split-v') { ctx.fillStyle = cols[0]; ctx.fillRect(0, 0, W * 0.5, H); ctx.fillStyle = c0; ctx.fillRect(W * 0.5, 0, W * 0.5, H); }
+      else if (v.bgMode === 'split-diag') { ctx.fillStyle = cols[0]; ctx.fillRect(0, 0, W, H); ctx.fillStyle = c0; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, 0); ctx.lineTo(W, H); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillStyle = v.bg; ctx.fillRect(0, 0, W, H); }
+
+      ctx.save();
+      if (v.rot90) { ctx.translate(W / 2, H / 2); ctx.rotate((v.rot90 * Math.PI) / 2); ctx.translate(-W / 2, -H / 2); }
+      const t = v.motif;
+
+      if (t === 'truchet') {
+        const s = W / n; ctx.lineCap = 'round'; ctx.strokeStyle = c0; ctx.lineWidth = s * 0.2;
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const x = col * s, y = r * s;
+          ctx.beginPath();
+          if (rng() < 0.5) { ctx.arc(x, y, s / 2, 0, Math.PI / 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x + s, y + s, s / 2, Math.PI, 1.5 * Math.PI); }
+          else { ctx.arc(x + s, y, s / 2, Math.PI / 2, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y + s, s / 2, 1.5 * Math.PI, 6.283); }
+          ctx.stroke();
+        }
+      } else if (t === 'hex') {
+        const r = W / (n * 2.2), dx = Math.sqrt(3) * r, dy = 1.5 * r; ctx.lineWidth = 2;
+        for (let row = -1; row * dy < H + r; row++) for (let col = -1; col * dx < W + r; col++) {
+          const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy; ctx.beginPath();
+          for (let k = 0; k < 6; k++) { const a = (Math.PI / 3) * k - Math.PI / 6; if (k === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+          ctx.closePath(); const pk = rng(); if (pk < 0.28) { ctx.fillStyle = hexToRgba(c0, 0.72); ctx.fill(); } else if (pk < 0.42) { ctx.fillStyle = hexToRgba(c2, 0.36); ctx.fill(); }
+          ctx.strokeStyle = hexToRgba(c1, 0.55); ctx.stroke();
+        }
+      } else if (t === 'waves') {
+        [c0, c1, c2].forEach((col, i) => {
+          const by = H * (0.24 + i * 0.24), ph = rng() * 6 + i * 1.4;
+          ctx.fillStyle = hexToRgba(col, 0.88); ctx.beginPath(); ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 8) ctx.lineTo(x, by + Math.sin((x / W) * 6.283 * Math.max(1, n - 3) + ph) * (12 + i * 5));
+          ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+        });
+      } else if (t === 'blueprint') {
+        ctx.strokeStyle = hexToRgba(c1, 0.18); ctx.lineWidth = 1;
+        for (let i = 0; i <= W; i += 16) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+        ctx.strokeStyle = hexToRgba(c1, 0.44); ctx.lineWidth = 2;
+        for (let i = 0; i <= W; i += 64) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+        ctx.strokeStyle = c2; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(128, 128, 58, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(46, 128); ctx.lineTo(210, 128); ctx.moveTo(128, 46); ctx.lineTo(128, 210); ctx.stroke();
+        ctx.strokeStyle = hexToRgba(c0, 0.85); ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.arc(128, 128, 92, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+      } else if (t === 'arch') {
+        ctx.fillStyle = c0; ctx.fillRect(20, 92, 97, 164); ctx.beginPath(); ctx.arc(68.5, 92, 48.5, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = c1; ctx.fillRect(138, 56, 97, 200); ctx.beginPath(); ctx.arc(186.5, 56, 48.5, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(186.5, 144, 26, 0, 6.283); ctx.fill();
+        ctx.fillStyle = v.bg; ctx.beginPath(); ctx.arc(68.5, 168, 20, Math.PI, 0); ctx.fillRect(48.5, 168, 40, 88); ctx.fill();
+      } else if (t === 'brick') {
+        const rows = n + 3, cn = Math.max(3, n - 1), bh = H / rows, bw = W / cn;
+        for (let r = 0; r < rows; r++) for (let col = -1; col <= cn; col++) {
+          ctx.fillStyle = hexToRgba(cols[1 + ((r * 3 + col + 8) % 3)], 0.88);
+          ctx.fillRect(col * bw + (r % 2 ? -bw / 2 : 0) + 2, r * bh + 2, bw - 4, bh - 4);
+        }
+      } else if (t === 'chevron') {
+        const step = H / (n + 1), w = W / Math.max(2, n - 1); ctx.lineWidth = step * 0.42;
+        for (let y = -step; y < H + step * 1.5; y += step) {
+          ctx.strokeStyle = cols[1 + (Math.abs(Math.round(y / step)) % 3)]; ctx.beginPath();
+          for (let x = -w; x <= W + w; x += w) { ctx.moveTo(x, y); ctx.lineTo(x + w / 2, y - step * 0.52); ctx.lineTo(x + w, y); }
+          ctx.stroke();
+        }
+      } else if (t === 'diamond') {
+        const s = W / n;
+        for (let r = -1; r <= n + 1; r++) for (let col = -1; col <= n + 1; col++) {
+          const cx = col * s + (r % 2 ? s / 2 : 0), cy = r * s;
+          ctx.fillStyle = hexToRgba((r + col) % 2 ? c1 : c0, 0.78);
+          ctx.beginPath(); ctx.moveTo(cx, cy - s / 2); ctx.lineTo(cx + s / 2, cy); ctx.lineTo(cx, cy + s / 2); ctx.lineTo(cx - s / 2, cy); ctx.closePath(); ctx.fill();
+        }
+      } else if (t === 'polka') {
+        const s = W / n;
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const cx = (col + 0.5) * s, cy = (r + 0.5) * s, rad = s * (0.24 + ((r + col) % 2) * 0.12);
+          if ((r * 3 + col) % 3 === 0) { ctx.strokeStyle = c1; ctx.lineWidth = Math.max(3, s * 0.11); ctx.beginPath(); ctx.arc(cx, cy, rad * 0.82, 0, 6.283); ctx.stroke(); }
+          else { ctx.fillStyle = (r + col) % 2 ? c2 : c0; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.283); ctx.fill(); }
+        }
+      } else if (t === 'bauhaus') {
+        ctx.fillStyle = c0; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 128, 0, Math.PI / 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c1; ctx.fillRect(128, 0, 128, 128);
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(192, 64, 44, 0, 6.283); ctx.fill();
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(0, 256); ctx.lineTo(128, 256); ctx.lineTo(0, 128); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(92, 164, 28, 0, 6.283); ctx.fill();
+        ctx.fillStyle = c0; ctx.fillRect(148, 154, 90, 82); ctx.fillStyle = cols[0]; ctx.fillRect(170, 176, 46, 38);
+      } else if (t === 'wood-slats' || t === 'stripes') {
+        const cnt = n * 2, sw = W / cnt;
+        for (let i = 0; i < cnt; i++) { ctx.fillStyle = hexToRgba(cols[1 + (i % 3)], 0.86); ctx.fillRect(i * sw + (t === 'wood-slats' ? 2 : 0), 0, sw - (t === 'wood-slats' ? 4 : 0), H); }
+      } else if (t === 'graph-nodes') {
+        const pts = Array.from({ length: 10 }, () => [24 + rng() * 208, 24 + rng() * 208]);
+        ctx.strokeStyle = hexToRgba(c1, 0.55); ctx.lineWidth = 2.2;
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]) < 115) { ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke(); }
+        pts.forEach(([x, y], i) => { ctx.fillStyle = i % 3 ? c2 : c0; ctx.beginPath(); ctx.arc(x, y, i % 3 ? 7 : 10, 0, 6.283); ctx.fill(); });
+      } else if (t === 'triangles') {
+        const s = W / n;
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const x = col * s, y = r * s;
+          ctx.fillStyle = cols[1 + ((r + col) % 3)]; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = cols[1 + ((r * 2 + col + 1) % 3)]; ctx.beginPath(); ctx.moveTo(x + s, y); ctx.lineTo(x + s, y + s); ctx.lineTo(x, y + s); ctx.closePath(); ctx.fill();
+        }
+      } else if (t === 'concentric') {
+        for (let r = 180; r > 14; r -= 24) { ctx.fillStyle = cols[1 + (Math.floor(r / 24) % 3)]; ctx.beginPath(); ctx.arc(128, 256, r, Math.PI, 0); ctx.fill(); }
+        for (let r = 90; r > 10; r -= 20) { ctx.fillStyle = cols[1 + ((Math.floor(r / 20) + 1) % 3)]; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI / 2); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill(); }
+      } else if (t === 'plus-grid') {
+        const s = W / n; ctx.strokeStyle = hexToRgba(c2, 0.25); ctx.lineWidth = 1.5;
+        for (let i = 0; i <= W; i += s) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); }
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const cx = (col + 0.5) * s, cy = (r + 0.5) * s, a = s * 0.16; ctx.strokeStyle = (r + col) % 3 ? c0 : c1; ctx.lineWidth = 3.6;
+          ctx.beginPath(); ctx.moveTo(cx - a, cy); ctx.lineTo(cx + a, cy); ctx.moveTo(cx, cy - a); ctx.lineTo(cx, cy + a); ctx.stroke();
+        }
+      } else if (t === 'voronoi') {
+        const pts = Array.from({ length: 8 + n * 2 }, () => [rng() * W, rng() * H, cols[1 + Math.floor(rng() * 3)]]);
+        for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) {
+          let b = 0, d1 = 1e9, d2 = 1e9;
+          for (let i = 0; i < pts.length; i++) { const d = (x + 4 - pts[i][0]) ** 2 + (y + 4 - pts[i][1]) ** 2; if (d < d1) { d2 = d1; d1 = d; b = i; } else if (d < d2) d2 = d; }
+          ctx.fillStyle = Math.sqrt(d2) - Math.sqrt(d1) < 3.5 ? cols[0] : hexToRgba(pts[b][2], 0.82); ctx.fillRect(x, y, 8, 8);
+        }
+      } else if (t === 'checker-skew') {
+        const s = W / n;
+        for (let r = -1; r <= n + 1; r++) for (let col = -1; col <= n + 1; col++) if ((r + col) % 2) {
+          ctx.fillStyle = hexToRgba(c0, 0.85); ctx.beginPath(); ctx.moveTo(col * s + (r % 2) * 8, r * s);
+          ctx.lineTo((col + 1) * s, r * s); ctx.lineTo((col + 1) * s - (r % 2) * 8, (r + 1) * s); ctx.lineTo(col * s, (r + 1) * s); ctx.closePath(); ctx.fill();
+        }
+      } else if (t === 'herringbone') {
+        const s = W / (n + 1); ctx.lineWidth = s * 0.42;
+        for (let r = -2; r < n + 4; r++) for (let col = -2; col < n + 4; col++) {
+          ctx.strokeStyle = cols[1 + ((r + col + 8) % 3)]; ctx.beginPath();
+          if ((r + col) % 2) { ctx.moveTo(col * s + s, r * s); ctx.lineTo(col * s, r * s + s); } else { ctx.moveTo(col * s, r * s); ctx.lineTo(col * s + s, r * s + s); }
+          ctx.stroke();
+        }
+      } else if (t === 'maze-mini') {
+        const s = W / n; ctx.strokeStyle = c1; ctx.lineWidth = Math.max(3, s * 0.14);
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          if (rng() < 0.5) { ctx.beginPath(); ctx.moveTo(col * s, r * s); ctx.lineTo((col + 1) * s, r * s); ctx.stroke(); }
+          if (rng() < 0.5) { ctx.beginPath(); ctx.moveTo(col * s, r * s); ctx.lineTo(col * s, (r + 1) * s); ctx.stroke(); }
+        }
+      } else if (t === 'sine-mesh') {
+        for (let i = 0; i < 8 + n; i++) {
+          ctx.strokeStyle = hexToRgba(cols[1 + (i % 3)], 0.58); ctx.lineWidth = 2.2; ctx.beginPath();
+          for (let x = 0; x <= W; x += 6) { const y = 128 + Math.sin((x / W) * 6.283 * (1 + (i % 3)) + i * 0.45) * 86; if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+          ctx.stroke();
+        }
+      } else if (t === 'starburst') {
+        const rays = 12 + n * 2, cx = W * (0.25 + rng() * 0.5), cy = H * (0.25 + rng() * 0.5);
+        for (let i = 0; i < rays; i++) {
+          const a0 = (i / rays) * 6.283, a1 = ((i + 0.55) / rays) * 6.283;
+          ctx.fillStyle = hexToRgba(cols[1 + (i % 3)], 0.65); ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a0) * 340, cy + Math.sin(a0) * 340); ctx.lineTo(cx + Math.cos(a1) * 340, cy + Math.sin(a1) * 340); ctx.closePath(); ctx.fill();
+        }
+      } else if (t === 'circuit') {
+        const s = W / (n + 2); ctx.strokeStyle = hexToRgba(c0, 0.8); ctx.lineWidth = 3;
+        for (let i = 0; i < 12; i++) {
+          let gx = Math.floor(rng() * (n + 2)), gy = Math.floor(rng() * (n + 2)); ctx.beginPath(); ctx.moveTo(gx * s, gy * s);
+          for (let k = 0; k < 3; k++) { if (rng() < 0.5) gx = clamp(gx + (rng() < 0.5 ? 1 : -1), 0, n + 2); else gy = clamp(gy + (rng() < 0.5 ? 1 : -1), 0, n + 2); ctx.lineTo(gx * s, gy * s); }
+          ctx.stroke(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(gx * s, gy * s, 5.5, 0, 6.283); ctx.fill();
+        }
+      } else if (t === 'octagon-square') {
+        const s = W / n, k = s * 0.28;
+        for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+          const x = col * s, y = r * s; ctx.fillStyle = hexToRgba(c0, 0.82); ctx.beginPath();
+          ctx.moveTo(x + k, y); ctx.lineTo(x + s - k, y); ctx.lineTo(x + s, y + k); ctx.lineTo(x + s, y + s - k);
+          ctx.lineTo(x + s - k, y + s); ctx.lineTo(x + k, y + s); ctx.lineTo(x, y + s - k); ctx.lineTo(x, y + k); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = c1; ctx.lineWidth = 2; ctx.stroke();
+        }
+      } else if (t === 'scales') {
+        const s = W / n;
+        for (let r = 0; r <= n + 1; r++) for (let col = -1; col <= n + 1; col++) {
+          ctx.fillStyle = hexToRgba(cols[1 + ((r + col + 6) % 3)], 0.88);
+          ctx.beginPath(); ctx.arc(col * s + (r % 2 ? s / 2 : 0), r * (s * 0.52), s * 0.52, Math.PI, 0); ctx.fill();
+          ctx.strokeStyle = cols[0]; ctx.lineWidth = 2; ctx.stroke();
+        }
+      } else if (t === 'halftone') {
+        const s = W / (n + 3);
+        for (let r = 0; r < n + 3; r++) for (let col = 0; col < n + 3; col++) {
+          const rad = s * (0.1 + 0.36 * Math.abs(Math.sin((r + col) * 0.5 + v.seed)));
+          ctx.fillStyle = hexToRgba(c0, 0.78); ctx.beginPath(); ctx.arc((col + 0.5) * s, (r + 0.5) * s, rad, 0, 6.283); ctx.fill();
+        }
+      } else if (t === 'crosshatch') {
+        const s = W / (n * 2); ctx.strokeStyle = hexToRgba(c0, 0.45); ctx.lineWidth = 2.4;
+        for (let i = -H; i < W * 2; i += s) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H, H); ctx.moveTo(i, H); ctx.lineTo(i + H, 0); ctx.stroke(); }
+      } else if (t === 'mondrian') {
+        const sx = 64 + Math.floor(rng() * 128), sy = 64 + Math.floor(rng() * 128);
+        ctx.fillStyle = c0; ctx.fillRect(0, 0, sx, sy); ctx.fillStyle = c1; ctx.fillRect(sx, 0, W - sx, sy);
+        ctx.fillStyle = c2; ctx.fillRect(0, sy, sx, H - sy); ctx.fillStyle = cols[0]; ctx.fillRect(sx, sy, W - sx, H - sy);
+        ctx.strokeStyle = '#141218'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+      } else if (t === 'isometric-cubes') {
+        const s = W / n;
+        for (let r = -1; r <= n + 1; r++) for (let col = -1; col <= n + 1; col++) {
+          const cx = col * s + (r % 2 ? s / 2 : 0), cy = r * s * 0.86, a = s * 0.5;
+          ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(cx, cy - a); ctx.lineTo(cx + a, cy - a * 0.5); ctx.lineTo(cx, cy); ctx.lineTo(cx - a, cy - a * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = c0; ctx.beginPath(); ctx.moveTo(cx - a, cy - a * 0.5); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + a); ctx.lineTo(cx - a, cy + a * 0.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(cx + a, cy - a * 0.5); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + a); ctx.lineTo(cx + a, cy + a * 0.5); ctx.closePath(); ctx.fill();
+        }
+      } else if (t === 'polar-rose') {
+        const k = getRandomInt(3, 7); ctx.strokeStyle = c1; ctx.lineWidth = 3; ctx.fillStyle = hexToRgba(c0, 0.45);
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) { const a = (i / 180) * 6.283, r = 98 * Math.cos(k * a); const x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      if (v.washSpec) { ctx.save(); ctx.globalAlpha = v.washAlpha || 0.2; paintGradient(ctx, W, H, v.washSpec); ctx.restore(); }
+
+      if (v.overlay && v.overlay !== 'none') {
+        ctx.save(); ctx.globalAlpha = v.overlayAlpha || 0.2;
+        if (v.overlay === 'fine-grid') { ctx.strokeStyle = c1; ctx.lineWidth = 1; for (let i = 0; i < W; i += 24) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, H); ctx.moveTo(0, i); ctx.lineTo(W, i); ctx.stroke(); } }
+        else if (v.overlay === 'dots') { ctx.fillStyle = c1; for (let y = 12; y < H; y += 24) for (let x = 12; x < W; x += 24) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 6.283); ctx.fill(); } }
+        else if (v.overlay === 'scanlines') { ctx.fillStyle = '#000'; for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2); }
+        else if (v.overlay === 'speckle') { for (let i = 0; i < 90; i++) { ctx.fillStyle = i % 2 ? '#fff' : '#000'; ctx.fillRect(rng() * W, rng() * H, 2, 2); } }
+        else if (v.overlay === 'diag-hatch') { ctx.strokeStyle = c1; ctx.lineWidth = 1.5; for (let i = -H; i < W * 2; i += 20) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + H, H); ctx.stroke(); } }
+        else if (v.overlay === 'ghost-ring') { ctx.strokeStyle = c1; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(128, 128, 84, 0, 6.283); ctx.stroke(); }
+        else if (v.overlay === 'band') { ctx.fillStyle = c2; ctx.fillRect(0, H * 0.42, W, H * 0.14); }
+        ctx.restore();
+      }
+    }
+
+    function paintWallFrame(ctx, W, H, st, col, acc, al) {
+      if (st === 'none') return;
+      ctx.save();
+      if (st === 'hairline') { ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 5; ctx.strokeRect(2.5, 2.5, W - 5, H - 5); }
+      else if (st === 'frame') { ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 12; ctx.strokeRect(6, 6, W - 12, H - 12); }
+      else if (st === 'corners') {
+        const L = 34; ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 9; ctx.beginPath();
+        ctx.moveTo(10, 10 + L); ctx.lineTo(10, 10); ctx.lineTo(10 + L, 10); ctx.moveTo(W - 10 - L, 10); ctx.lineTo(W - 10, 10); ctx.lineTo(W - 10, 10 + L);
+        ctx.moveTo(10, H - 10 - L); ctx.lineTo(10, H - 10); ctx.lineTo(10 + L, H - 10); ctx.moveTo(W - 10 - L, H - 10); ctx.lineTo(W - 10, H - 10); ctx.lineTo(W - 10, H - 10 - L); ctx.stroke();
+      } else if (st === 'double') {
+        ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.strokeStyle = hexToRgba(acc || col, al * 0.85); ctx.lineWidth = 3; ctx.strokeRect(14, 14, W - 28, H - 28);
+      } else if (st === 'top-bot') {
+        ctx.fillStyle = hexToRgba(col, al); ctx.fillRect(0, 0, W, 12); ctx.fillRect(0, H - 18, W, 18);
+        ctx.fillStyle = hexToRgba(acc || col, 0.65); ctx.fillRect(0, H - 22, W, 4);
+      } else if (st === 'wainscot') {
+        const wy = Math.round(H * 0.72); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(0, wy, W, H - wy);
+        ctx.fillStyle = hexToRgba(col, al); ctx.fillRect(0, wy - 4, W, 8); ctx.fillRect(0, H - 14, W, 14);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.strokeRect(14, wy + 12, 96, H - wy - 34); ctx.strokeRect(142, wy + 12, 100, H - wy - 34);
+      } else if (st === 'inset') {
+        ctx.strokeStyle = 'rgba(0,0,0,0.34)'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, W - 10, H - 10);
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3; ctx.strokeRect(12, 12, W - 24, H - 24);
+      } else if (st === 'arch-frame') {
+        ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(18, H); ctx.lineTo(18, 128); ctx.arc(128, 128, 110, Math.PI, 0); ctx.lineTo(238, H); ctx.stroke();
+      } else if (st === 'side-pillars') {
+        ctx.fillStyle = hexToRgba(col, al); ctx.fillRect(0, 0, 14, H); ctx.fillRect(W - 14, 0, 14, H);
+        ctx.fillStyle = hexToRgba(acc || col, 0.7); ctx.fillRect(14, 0, 3, H); ctx.fillRect(W - 17, 0, 3, H);
+      } else if (st === 'dashed') {
+        ctx.strokeStyle = hexToRgba(col, al); ctx.lineWidth = 5; ctx.setLineDash([14, 9]); ctx.strokeRect(8, 8, W - 16, H - 16); ctx.setLineDash([]);
+      } else if (st === 'dado-rail') {
+        ctx.fillStyle = hexToRgba(col, al); ctx.fillRect(0, H * 0.64, W, 10); ctx.fillStyle = hexToRgba(acc || col, 0.7); ctx.fillRect(0, H * 0.64 - 4, W, 4);
+      }
+      ctx.restore();
+    }
+
+    function createWallAtlasTexture(theme) {
+      const S = 256, c = document.createElement('canvas'); c.width = S * 2; c.height = S * 2;
+      const ctx = c.getContext('2d');
+      theme.variants.forEach((v, i) => {
+        const ox = (i % 2) * S, oy = Math.floor(i / 2) * S;
+        ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, S, S); ctx.clip(); ctx.translate(ox, oy);
+        paintWallTile(ctx, S, S, v);
+        paintWallFrame(ctx, S, S, theme.frame, theme.frameColor, theme.accentColor, theme.frameAlpha);
+        ctx.restore();
+      });
+      const tex = new THREE.CanvasTexture(c); tex.needsUpdate = true; return tex;
+    }
+
+    function drawCardCanvas(canvas, item) {
+      const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      paintGradient(ctx, w, h, item.gradientSpec);
+
+      if (item.mediaImg) {
+        try {
+          const iw = item.mediaImg.naturalWidth || item.mediaImg.width, ih = item.mediaImg.naturalHeight || item.mediaImg.height;
+          if (iw && ih) {
+            const sc = Math.max(w / iw, h / ih), dw = iw * sc, dh = ih * sc;
+            ctx.drawImage(item.mediaImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          }
+        } catch {}
+      }
+
+      const sheen = ctx.createLinearGradient(0, 0, 0, h);
+      sheen.addColorStop(0, item.mediaImg ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.22)');
+      sheen.addColorStop(1, item.mediaImg ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.24)');
+      ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
+
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = item.hovered ? '#ff477e' : (item.kind === 'article' ? '#ffd1dc' : 'rgba(255,255,255,0.78)');
+      roundRectPath(ctx, 6, 6, w - 12, h - 12, 16); ctx.stroke();
+
+      if (item.mediaType === 'video') {
+        ctx.fillStyle = 'rgba(18,12,28,0.72)'; ctx.beginPath(); ctx.arc(w / 2, h / 2 - (item.mediaImg ? 12 : 34), 28, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath();
+        const py = h / 2 - (item.mediaImg ? 12 : 34);
+        ctx.moveTo(w / 2 - 8, py - 12); ctx.lineTo(w / 2 + 14, py); ctx.lineTo(w / 2 - 8, py + 12); ctx.closePath(); ctx.fill();
+      }
+
+      // Centered title only (no bottom link/hostname!)
+      const titleStr = item.title || 'Loading…';
+      if (!item.mediaImg || item.hovered || titleStr) {
+        const isCap = Boolean(item.mediaImg);
+        const fs = isCap ? 19 : (titleStr.length > 48 ? 22 : titleStr.length > 26 ? 26 : 32);
+        ctx.font = `700 ${fs}px Poppins, Segoe UI, sans-serif`;
+        const lines = wrapTextLines(ctx, titleStr, w - 46, isCap ? 2 : 3);
+        const lh = fs * 1.24;
+        const baseCy = isCap ? h - 22 - ((lines.length - 1) * lh) / 2 : (item.mediaType === 'video' ? h / 2 + 34 : h / 2);
+        const startY = baseCy - ((lines.length - 1) * lh) / 2;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+        lines.forEach((line, idx) => {
+          const y = startY + idx * lh;
+          ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.92)'; ctx.strokeText(line, w / 2, y);
+          ctx.fillStyle = '#fff'; ctx.fillText(line, w / 2, y);
+        });
+      }
+    }
+
+    function createPillTexture(label, isLight, iconUrl) {
+      const c = document.createElement('canvas'); c.width = 448; c.height = 96;
+      const tex = new THREE.CanvasTexture(c);
+      const paint = iconImg => {
+        const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 448, 96);
+        roundRectPath(ctx, 6, 6, 436, 84, 42);
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.88)' : 'rgba(26,18,42,0.8)'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.98)' : 'rgba(255,209,220,0.56)'; ctx.stroke();
+        let tx = 224; ctx.textAlign = 'center';
+        if (iconImg) { try { ctx.drawImage(iconImg, 24, 22, 52, 52); tx = 92; ctx.textAlign = 'left'; } catch {} }
+        ctx.font = `600 ${label.length > 22 ? 23 : 29}px Poppins, Segoe UI, sans-serif`;
+        ctx.textBaseline = 'middle'; ctx.fillStyle = isLight ? '#221736' : '#fff';
+        ctx.fillText(label, tx, 49, iconImg ? 330 : 390);
+        tex.needsUpdate = true;
+      };
+      paint(null);
+      if (iconUrl) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => paint(img); img.src = iconUrl; }
+      return tex;
+    }
+
+    function createTaglineTexture(isDark) {
+      const c = document.createElement('canvas'); c.width = 768; c.height = 72;
+      const ctx = c.getContext('2d');
+      ctx.font = '600 22px Poppins, Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 5; ctx.strokeStyle = isDark ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.88)';
+      ctx.strokeText('Explore the Space of Maths with Pace-sion and Pace-tience', 384, 36);
+      ctx.fillStyle = isDark ? '#fff' : '#1f1533';
+      ctx.fillText('Explore the Space of Maths with Pace-sion and Pace-tience', 384, 36);
+      return new THREE.CanvasTexture(c);
+    }
+
+    let warnedLogo = false;
+    function loadTransparentLogoMesh(parent, isDark, yPos, zPos, runToken) {
+      const mat = registerDisposable(new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      const mesh = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(1, 1)), mat);
+      mesh.position.set(0, yPos, zPos); mesh.visible = false; parent.add(mesh);
+      const img = new Image();
+      img.onerror = () => { mesh.visible = false; };
+      img.onload = () => {
+        if (runToken !== activeRunToken) return;
+        const sc = Math.min(1, 1024 / img.width, 512 / img.height);
+        const w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+        const src = document.createElement('canvas'); src.width = w; src.height = h;
+        const sctx = src.getContext('2d'); sctx.drawImage(img, 0, 0, w, h);
+        let finalCanvas = src;
+        try {
+          const data = sctx.getImageData(0, 0, w, h), px = data.data;
+          let minX = w, minY = h, maxX = 0, maxY = 0;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2]; let a = px[i + 3];
+            if (a < 10) { px[i + 3] = 0; continue; }
+            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0, lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum > 240 && sat < 0.15) a = 0;
+            else if (lum > 195 && sat < 0.24) a = Math.round(a * Math.max(clamp((240 - lum) / 45, 0, 1), Math.min(1, sat / 0.16)));
+            px[i + 3] = a;
+            if (a > 24) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+          }
+          sctx.putImageData(data, 0, 0);
+          if (maxX >= minX && maxY >= minY) {
+            const pad = 22, cw = maxX - minX + 1, ch = maxY - minY + 1;
+            const out = document.createElement('canvas'); out.width = cw + pad * 2; out.height = ch + pad * 2;
+            const octx = out.getContext('2d');
+            octx.shadowColor = isDark ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.18)'; octx.shadowBlur = isDark ? 18 : 8;
+            octx.drawImage(src, minX, minY, cw, ch, pad, pad, cw, ch); finalCanvas = out;
+          }
+        } catch {
+          mesh.visible = false;
+          if (!warnedLogo) { warnedLogo = true; console.warn('mathzpace.png diblokir WebGL di file://. Jalankan lewat server lokal atau GitHub Pages.'); }
+          return;
+        }
+        mat.map = registerDisposable(new THREE.CanvasTexture(finalCanvas)); mat.needsUpdate = true;
+        const asp = finalCanvas.width / finalCanvas.height;
+        let dw = 5.6, dh = dw / asp; if (dh > 2.15) { dh = 2.15; dw = dh * asp; }
+        mesh.scale.set(dw, dh, 1); mesh.visible = true;
+      };
+      img.src = 'mathzpace.png';
+    }
+
+    /* ================================================================
+       7. MAZE, INDEPENDENT FLOOR/WALL ZONES, SUB-FLOORS & PUDDLES
+    ================================================================ */
+    const GRID_SIZE = 9, CELL_SIZE = 5.4, WALL_HEIGHT = 3.5, WALL_HALF_THICK = 0.028;
+    const WORLD_HALF = (GRID_SIZE * CELL_SIZE) / 2, EYE_HEIGHT = 1.65, PLAYER_RADIUS = 0.45;
+    const MAX_MAIN_CARDS = 12, MAX_ARTICLE_CARDS = 5;
+
+    function generateEdgeMaze() {
+      const hWalls = Array.from({ length: GRID_SIZE + 1 }, () => Array(GRID_SIZE).fill(true));
+      const vWalls = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE + 1).fill(true));
+      const vis = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+      const carve = (r, c) => {
+        vis[r][c] = true;
+        for (const [dr, dc] of shuffleArray([[-1, 0], [1, 0], [0, -1], [0, 1]])) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE || vis[nr][nc]) continue;
+          if (dr === -1) hWalls[r][c] = false; else if (dr === 1) hWalls[r + 1][c] = false;
+          else if (dc === -1) vWalls[r][c] = false; else vWalls[r][c + 1] = false;
+          carve(nr, nc);
+        }
+      };
+      carve(getRandomInt(0, GRID_SIZE - 1), getRandomInt(0, GRID_SIZE - 1));
+      const hubR = getRandomInt(1, GRID_SIZE - 3), hubC = getRandomInt(1, GRID_SIZE - 3);
+      vWalls[hubR][hubC + 1] = false; vWalls[hubR + 1][hubC + 1] = false;
+      hWalls[hubR + 1][hubC] = false; hWalls[hubR + 1][hubC + 1] = false;
+      return { hWalls, vWalls, hubR, hubC, spawnYaw: pickRandom([0, Math.PI / 2, Math.PI, -Math.PI / 2]) };
+    }
+
+    function partitionMazeRegions(state, count, mode) {
+      const { hWalls, vWalls, hubR, hubC } = state;
+      const grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(-1));
+      const seeds = [];
+      if (mode === 'bfs-maze') {
+        const q = [];
+        for (let dr = 0; dr <= 1; dr++) for (let dc = 0; dc <= 1; dc++) { grid[hubR + dr][hubC + dc] = 0; q.push([hubR + dr, hubC + dc, 0]); }
+        seeds.push([hubR + 0.5, hubC + 0.5]);
+        for (let z = 1; z < count; z++) {
+          let best = null, bs = -1;
+          for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+            if (grid[r][c] !== -1) continue;
+            const d = Math.min(...seeds.map(([sr, sc]) => (r - sr) ** 2 + (c - sc) ** 2)) + Math.random() * 4;
+            if (d > bs) { bs = d; best = [r, c]; }
+          }
+          if (best) { grid[best[0]][best[1]] = z; seeds.push(best); q.push([best[0], best[1], z]); }
+        }
+        let hd = 0;
+        while (hd < q.length) {
+          const [r, c, z] = q[hd++];
+          if (r > 0 && !hWalls[r][c] && grid[r - 1][c] === -1) { grid[r - 1][c] = z; q.push([r - 1, c, z]); }
+          if (r < GRID_SIZE - 1 && !hWalls[r + 1][c] && grid[r + 1][c] === -1) { grid[r + 1][c] = z; q.push([r + 1, c, z]); }
+          if (c > 0 && !vWalls[r][c] && grid[r][c - 1] === -1) { grid[r][c - 1] = z; q.push([r, c - 1, z]); }
+          if (c < GRID_SIZE - 1 && !vWalls[r][c + 1] && grid[r][c + 1] === -1) { grid[r][c + 1] = z; q.push([r, c + 1, z]); }
+        }
+        for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) if (grid[r][c] === -1) grid[r][c] = 0;
+        return grid;
+      }
+      // Spatial independent partitioning (voronoi-euclid / voronoi-manhattan / weighted-blobs)
+      const jitter = mode === 'weighted-blobs' ? 2.2 : 0.6;
+      for (let z = 0; z < count; z++) seeds.push([randRange(0, GRID_SIZE - 1), randRange(0, GRID_SIZE - 1), mode === 'weighted-blobs' ? randRange(0.7, 1.45) : 1]);
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+        let best = 0, bd = 1e9;
+        seeds.forEach(([sr, sc, wt], z) => {
+          const d = (mode === 'voronoi-manhattan' ? Math.abs(r - sr) + Math.abs(c - sc) : Math.hypot(r - sr, c - sc)) * wt + Math.random() * jitter;
+          if (d < bd) { bd = d; best = z; }
+        });
+        grid[r][c] = best;
+      }
+      return grid;
+    }
+
+    function computeSubFloorGrid(state, floorGrid, floorThemes) {
+      const { hWalls, vWalls, hubR, hubC } = state;
+      const subGrid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+      const seeds = floorThemes.map(() => Math.random() * 100);
+      const centroids = floorThemes.map(() => [0, 0, 0]);
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+        const z = floorGrid[r][c]; centroids[z][0] += r; centroids[z][1] += c; centroids[z][2]++;
+      }
+      centroids.forEach(ct => { if (ct[2] > 0) { ct[0] /= ct[2]; ct[1] /= ct[2]; } });
+
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+        const z = floorGrid[r][c], th = floorThemes[z], m = th.subFloors.length;
+        if (m <= 1) { subGrid[r][c] = 0; continue; }
+        const openN = (!hWalls[r][c] ? 1 : 0) + (!hWalls[r + 1][c] ? 1 : 0) + (!vWalls[r][c] ? 1 : 0) + (!vWalls[r][c + 1] ? 1 : 0);
+        const isEdge = r === 0 || c === 0 || r === GRID_SIZE - 1 || c === GRID_SIZE - 1 ||
+          floorGrid[r - 1][c] !== z || floorGrid[r + 1][c] !== z || floorGrid[r][c - 1] !== z || floorGrid[r][c + 1] !== z;
+        const isHub = r >= hubR && r <= hubR + 1 && c >= hubC && c <= hubC + 1;
+        const mode = th.distMode;
+
+        if (mode === 'border-trim') {
+          subGrid[r][c] = isHub && m > 2 ? 2 : (isEdge ? 1 : 0);
+        } else if (mode === 'path-and-field') {
+          subGrid[r][c] = openN >= 3 ? Math.min(m - 1, 1) : (openN === 1 && m > 2 ? 2 : 0);
+        } else if (mode === 'clustered-patches') {
+          const nVal = Math.sin(r * 0.9 + seeds[z]) * Math.cos(c * 0.9 - seeds[z]) + 0.35 * Math.sin((r + c) * 1.15);
+          subGrid[r][c] = nVal > 0.38 ? 1 : (nVal < -0.52 && m > 2 ? 2 : (isEdge && m > 3 ? 3 : 0));
+        } else if (mode === 'center-inlay') {
+          const d = Math.hypot(r - centroids[z][0], c - centroids[z][1]);
+          subGrid[r][c] = d < 1.15 ? 1 : (d < 2.25 && m > 2 ? 2 : 0);
+        } else {
+          subGrid[r][c] = ((Math.floor(r / 2) + Math.floor(c / 2)) % 2 === 1) ? 1 : ((r + c) % 2 === 1 && m > 2 ? 2 : 0);
+        }
+      }
+      return subGrid;
+    }
+
+    const newBucket = () => ({ pos: [], norm: [], uv: [], col: [], idx: [], vCount: 0 });
+    function addQuad(b, p0, p1, p2, p3, nx, ny, nz, u0 = 0, v0 = 0, u1 = 1, v1 = 1, vertColors = null) {
+      b.pos.push(...p0, ...p1, ...p2, ...p3);
+      for (let i = 0; i < 4; i++) b.norm.push(nx, ny, nz);
+      b.uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+      if (vertColors) vertColors.forEach(c => b.col.push(c[0], c[1], c[2]));
+      const v = b.vCount; b.idx.push(v, v + 1, v + 2, v, v + 2, v + 3); b.vCount += 4;
+    }
+
+    function appendGeo(b, src, tx, ty, tz) {
+      const p = src.attributes.position, n = src.attributes.normal, idx = src.index, base = b.vCount;
+      for (let i = 0; i < p.count; i++) { b.pos.push(p.getX(i) + tx, p.getY(i) + ty, p.getZ(i) + tz); b.norm.push(n.getX(i), n.getY(i), n.getZ(i)); b.uv.push(0, 0); }
+      if (idx) for (let i = 0; i < idx.count; i++) b.idx.push(base + idx.getX(i));
+      else for (let i = 0; i < p.count; i++) b.idx.push(base + i);
+      b.vCount += p.count; src.dispose();
+    }
+
+    function finishBucket(b, withColors = false) {
+      if (!b.vCount) return null;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(b.norm, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+      if (withColors && b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+      g.setIndex(b.idx);
+      return registerDisposable(g);
+    }
+
+    function quadUVForVariant(vi) {
+      const eps = 0.002, col = vi % 2, rowTop = Math.floor(vi / 2) === 0;
+      const u0 = col * 0.5 + eps, u1 = (col + 1) * 0.5 - eps;
+      const v0 = (rowTop ? 0.5 : 0) + eps, v1 = (rowTop ? 1.0 : 0.5) - eps;
+      return [u0, v0, u1, v1];
+    }
+
+    function buildFloorsAndWalls(state, wallGrid, wallThemes, floorGrid, floorThemes, subGrid) {
+      const { hWalls, vWalls } = state, t = WALL_HALF_THICK;
+      const floorBuckets = floorThemes.map(th => th.subFloors.map(() => newBucket()));
+      const wallBuckets = wallThemes.map(() => newBucket());
+      const capBuckets = wallThemes.map(() => newBucket());
+
+      const tintAt = (theme, x, z) => {
+        const u = (x + WORLD_HALF) / (GRID_SIZE * CELL_SIZE), v = (z + WORLD_HALF) / (GRID_SIZE * CELL_SIZE);
+        const rgb = sampleGradientRgb(theme.regionGrad, u, v), s = theme.gradStrength;
+        return [1 - s + (rgb[0] / 255) * s, 1 - s + (rgb[1] / 255) * s, 1 - s + (rgb[2] / 255) * s];
+      };
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const z1 = r * CELL_SIZE - WORLD_HALF, z2 = z1 + CELL_SIZE;
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const x1 = c * CELL_SIZE - WORLD_HALF, x2 = x1 + CELL_SIZE;
+          const fz = floorGrid[r][c], th = floorThemes[fz], si = Math.min(th.subFloors.length - 1, subGrid[r][c]);
+          addQuad(floorBuckets[fz][si], [x1, 0, z2], [x2, 0, z2], [x2, 0, z1], [x1, 0, z1], 0, 1, 0, 0, 0, 1, 1,
+            [tintAt(th, x1, z2), tintAt(th, x2, z2), tintAt(th, x2, z1), tintAt(th, x1, z1)]);
+        }
+      }
+
+      for (let r = 0; r <= GRID_SIZE; r++) {
+        const z = r * CELL_SIZE - WORLD_HALF;
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (!hWalls[r][c]) continue;
+          const x1 = c * CELL_SIZE - WORLD_HALF, x2 = x1 + CELL_SIZE;
+          const sz = r < GRID_SIZE ? wallGrid[r][c] : wallGrid[r - 1][c];
+          const nz = r > 0 ? wallGrid[r - 1][c] : wallGrid[r][c];
+          const [su0, sv0, su1, sv1] = quadUVForVariant((r * 7 + c * 3) % 4);
+          const [nu0, nv0, nu1, nv1] = quadUVForVariant((r * 5 + c * 11 + 1) % 4);
+          if (r < GRID_SIZE) addQuad(wallBuckets[sz], [x1, 0, z + t], [x2, 0, z + t], [x2, WALL_HEIGHT, z + t], [x1, WALL_HEIGHT, z + t], 0, 0, 1, su0, sv0, su1, sv1);
+          if (r > 0) addQuad(wallBuckets[nz], [x2, 0, z - t], [x1, 0, z - t], [x1, WALL_HEIGHT, z - t], [x2, WALL_HEIGHT, z - t], 0, 0, -1, nu0, nv0, nu1, nv1);
+          addQuad(capBuckets[sz], [x1, WALL_HEIGHT, z + t], [x2, WALL_HEIGHT, z + t], [x2, WALL_HEIGHT, z - t], [x1, WALL_HEIGHT, z - t], 0, 1, 0);
+        }
+      }
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const z1 = r * CELL_SIZE - WORLD_HALF, z2 = z1 + CELL_SIZE;
+        for (let c = 0; c <= GRID_SIZE; c++) {
+          if (!vWalls[r][c]) continue;
+          const x = c * CELL_SIZE - WORLD_HALF;
+          const ez = c < GRID_SIZE ? wallGrid[r][c] : wallGrid[r][c - 1];
+          const wz = c > 0 ? wallGrid[r][c - 1] : wallGrid[r][c];
+          const [eu0, ev0, eu1, ev1] = quadUVForVariant((r * 13 + c * 2) % 4);
+          const [wu0, wv0, wu1, wv1] = quadUVForVariant((r * 3 + c * 9 + 2) % 4);
+          if (c < GRID_SIZE) addQuad(wallBuckets[ez], [x + t, 0, z2], [x + t, 0, z1], [x + t, WALL_HEIGHT, z1], [x + t, WALL_HEIGHT, z2], 1, 0, 0, eu0, ev0, eu1, ev1);
+          if (c > 0) addQuad(wallBuckets[wz], [x - t, 0, z1], [x - t, 0, z2], [x - t, WALL_HEIGHT, z2], [x - t, WALL_HEIGHT, z1], -1, 0, 0, wu0, wv0, wu1, wv1);
+          addQuad(capBuckets[ez], [x - t, WALL_HEIGHT, z1], [x - t, WALL_HEIGHT, z2], [x + t, WALL_HEIGHT, z2], [x + t, WALL_HEIGHT, z1], 0, 1, 0);
+        }
+      }
+
+      const outerSub = floorThemes[floorGrid[0][0]].subFloors[0];
+      const outer = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(240, 240)),
+        registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createGroundTexture(outerSub, 44, 44)) })));
+      outer.rotation.x = -Math.PI / 2; outer.position.y = -0.018; worldGroup.add(outer);
+
+      floorThemes.forEach((th, z) => th.subFloors.forEach((sub, si) => {
+        const g = finishBucket(floorBuckets[z][si], true);
+        if (g) worldGroup.add(new THREE.Mesh(g, registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createGroundTexture(sub, 1, 1)), vertexColors: true }))));
+      }));
+      wallThemes.forEach((th, z) => {
+        const wg = finishBucket(wallBuckets[z]);
+        if (wg) worldGroup.add(new THREE.Mesh(wg, registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createWallAtlasTexture(th)), side: THREE.FrontSide }))));
+        const cg = finishBucket(capBuckets[z]);
+        if (cg) worldGroup.add(new THREE.Mesh(cg, registerDisposable(new THREE.MeshBasicMaterial({ color: th.capColor }))));
+      });
+    }
+
+    function buildZonedDividers(state, wallGrid, wallThemes) {
+      const { hWalls, vWalls } = state;
+      const pBuckets = wallThemes.map(() => newBucket()), aBuckets = wallThemes.map(() => newBucket()), slit = newBucket();
+      for (let vr = 0; vr <= GRID_SIZE; vr++) for (let vc = 0; vc <= GRID_SIZE; vc++) {
+        const hE = vc < GRID_SIZE && hWalls[vr][vc], hW = vc > 0 && hWalls[vr][vc - 1], hS = vr < GRID_SIZE && vWalls[vr][vc], hN = vr > 0 && vWalls[vr - 1][vc];
+        const deg = (hE ? 1 : 0) + (hW ? 1 : 0) + (hS ? 1 : 0) + (hN ? 1 : 0); if (!deg) continue;
+        const straight = deg === 2 && ((hN && hS) || (hW && hE));
+        const cx = vc * CELL_SIZE - WORLD_HALF, cz = vr * CELL_SIZE - WORLD_HALF;
+        const adj = [];
+        if (vr > 0 && vc > 0) adj.push(wallGrid[vr - 1][vc - 1]);
+        if (vr > 0 && vc < GRID_SIZE) adj.push(wallGrid[vr - 1][vc]);
+        if (vr < GRID_SIZE && vc > 0) adj.push(wallGrid[vr][vc - 1]);
+        if (vr < GRID_SIZE && vc < GRID_SIZE) adj.push(wallGrid[vr][vc]);
+        const zi = adj[0] !== undefined ? adj[0] : 0, th = wallThemes[zi], st = th.divider;
+        const ws = th.dividerW, h = WALL_HEIGHT + th.dividerH, pb = pBuckets[zi], ab = aBuckets[zi];
+
+        if (st === 'none') {
+          if (!straight) appendGeo(pb, new THREE.BoxGeometry(0.06, WALL_HEIGHT + 0.004, 0.06), cx, WALL_HEIGHT / 2, cz);
+          continue;
+        }
+        if (straight && !th.straightPosts && st !== 'slit') continue;
+        const sw = straight ? 0.07 : 1;
+
+        if (st === 'thin') appendGeo(pb, new THREE.BoxGeometry(0.088 * ws, h, 0.088 * ws), cx, h / 2, cz);
+        else if (st === 'thick') appendGeo(pb, new THREE.BoxGeometry((straight ? 0.08 : 0.21) * ws, h, (straight ? 0.08 : 0.21) * ws), cx, h / 2, cz);
+        else if (st === 'round') appendGeo(pb, new THREE.CylinderGeometry((straight ? 0.042 : 0.11) * ws, (straight ? 0.042 : 0.115) * ws, h, straight ? 8 : 12), cx, h / 2, cz);
+        else if (st === 'fluted') appendGeo(pb, new THREE.CylinderGeometry(0.11 * ws, 0.12 * ws, h, 7), cx, h / 2, cz);
+        else if (st === 'beveled') appendGeo(pb, new THREE.CylinderGeometry(0.11 * ws, 0.115 * ws, h, 6), cx, h / 2, cz);
+        else if (st === 'diamond-post') appendGeo(pb, new THREE.CylinderGeometry(0.13 * ws, 0.13 * ws, h, 4), cx, h / 2, cz);
+        else if (st === 'stepped') {
+          appendGeo(pb, new THREE.BoxGeometry((straight ? 0.08 : 0.15) * ws, WALL_HEIGHT, (straight ? 0.08 : 0.15) * ws), cx, WALL_HEIGHT / 2, cz);
+          if (!straight) {
+            appendGeo(pb, new THREE.BoxGeometry(0.25 * ws, 0.24, 0.25 * ws), cx, 0.12, cz);
+            appendGeo(ab, new THREE.BoxGeometry(0.26 * ws, 0.18, 0.26 * ws), cx, WALL_HEIGHT + 0.02, cz);
+          }
+        } else if (st === 'slit') appendGeo(slit, new THREE.BoxGeometry(straight ? 0.068 : 0.095, WALL_HEIGHT + 0.01, straight ? 0.068 : 0.095), cx, WALL_HEIGHT / 2, cz);
+        else if (st === 'accent-cap') {
+          appendGeo(pb, new THREE.BoxGeometry((straight ? 0.068 : 0.13) * ws, WALL_HEIGHT, (straight ? 0.068 : 0.13) * ws), cx, WALL_HEIGHT / 2, cz);
+          if (!straight) {
+            appendGeo(ab, new THREE.BoxGeometry(0.18 * ws, 0.16, 0.18 * ws), cx, 0.08, cz);
+            appendGeo(ab, new THREE.BoxGeometry(0.18 * ws, 0.16, 0.18 * ws), cx, WALL_HEIGHT + 0.05, cz);
+          }
+        } else if (st === 'banded') {
+          appendGeo(pb, new THREE.BoxGeometry((straight ? 0.07 : 0.14) * ws, WALL_HEIGHT, (straight ? 0.07 : 0.14) * ws), cx, WALL_HEIGHT / 2, cz);
+          if (!straight) [0.6, 1.75, 2.9].forEach(by => appendGeo(ab, new THREE.BoxGeometry(0.175 * ws, 0.16, 0.175 * ws), cx, by, cz));
+        } else if (st === 'floating-cap') {
+          appendGeo(pb, new THREE.CylinderGeometry((straight ? 0.04 : 0.09) * ws, (straight ? 0.04 : 0.11) * ws, WALL_HEIGHT - 0.05, 8), cx, (WALL_HEIGHT - 0.05) / 2, cz);
+          if (!straight) appendGeo(ab, new THREE.OctahedronGeometry(0.14 * ws, 0), cx, WALL_HEIGHT + 0.34, cz);
+        } else void sw;
+      }
+
+      wallThemes.forEach((th, i) => {
+        const pg = finishBucket(pBuckets[i]); if (pg) worldGroup.add(new THREE.Mesh(pg, registerDisposable(new THREE.MeshBasicMaterial({ color: th.divider === 'none' ? th.capColor : th.postColor }))));
+        const ag = finishBucket(aBuckets[i]); if (ag) worldGroup.add(new THREE.Mesh(ag, registerDisposable(new THREE.MeshBasicMaterial({ color: th.accentColor }))));
+      });
+      const sg = finishBucket(slit); if (sg) worldGroup.add(new THREE.Mesh(sg, registerDisposable(new THREE.MeshBasicMaterial({ color: 0x111520 }))));
+    }
+
+    function buildPuddles(state, sky) {
+      const rate = (sky.hasRain || sky.hasLightning) ? randRange(0.36, 0.56) : sky.hasSnow ? randRange(0.12, 0.24) : randRange(0.08, 0.22);
+      const puddleTexes = [0, 1, 2].map(() => registerDisposable(createPuddleTexture(sky)));
+      const ringGeo = (sky.hasRain || sky.hasLightning) ? registerDisposable(new THREE.RingGeometry(0.16, 0.21, 20)) : null;
+
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+        if (Math.random() > rate) continue;
+        const isHub = r >= state.hubR && r <= state.hubR + 1 && c >= state.hubC && c <= state.hubC + 1;
+        if (isHub && Math.random() < 0.72) continue;
+        const cx = (c + 0.5) * CELL_SIZE - WORLD_HALF + randRange(-1.2, 1.2);
+        const cz = (r + 0.5) * CELL_SIZE - WORLD_HALF + randRange(-1.2, 1.2);
+        const sz = randRange(1.2, 2.85), stretch = randRange(0.75, 1.28);
+        const mat = registerDisposable(new THREE.MeshBasicMaterial({
+          map: pickRandom(puddleTexes), transparent: true, opacity: sky.hasSnow ? 0.74 : randRange(0.66, 0.88),
+          depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+        }));
+        const mesh = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(sz, sz * stretch)), mat);
+        mesh.rotation.x = -Math.PI / 2; mesh.rotation.z = Math.random() * Math.PI * 2; mesh.position.set(cx, 0.008, cz);
+        worldGroup.add(mesh);
+
+        if (ringGeo && Math.random() < 0.6) {
+          const rMat = registerDisposable(new THREE.MeshBasicMaterial({ color: 0xe6f2ff, transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false }));
+          const rMesh = new THREE.Mesh(ringGeo, rMat);
+          rMesh.rotation.x = -Math.PI / 2; rMesh.position.set(cx + randRange(-0.22, 0.22), 0.012, cz + randRange(-0.22, 0.22));
+          rMesh.userData = { phase: Math.random() * 1.4, baseX: cx, baseZ: cz };
+          worldGroup.add(rMesh); puddleRipples.push(rMesh);
+        }
+      }
+    }
+
+    function collectCardFaces(state) {
+      const { hWalls, vWalls, hubR, hubC } = state;
+      const outside = [], edgeOfHub = [], isHub = (r, c) => r >= hubR && r <= hubR + 1 && c >= hubC && c <= hubC + 1;
+      const off = WALL_HALF_THICK + 0.05;
+      for (let r = 1; r < GRID_SIZE; r++) {
+        const z = r * CELL_SIZE - WORLD_HALF;
+        for (let c = 0; c < GRID_SIZE; c++) if (hWalls[r][c]) {
+          const cx = (c + 0.5) * CELL_SIZE - WORLD_HALF;
+          (isHub(r, c) ? edgeOfHub : outside).push({ x: cx, z: z + off, ry: 0 });
+          (isHub(r - 1, c) ? edgeOfHub : outside).push({ x: cx, z: z - off, ry: Math.PI });
+        }
+      }
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const cz = (r + 0.5) * CELL_SIZE - WORLD_HALF;
+        for (let c = 1; c < GRID_SIZE; c++) if (vWalls[r][c]) {
+          const x = c * CELL_SIZE - WORLD_HALF;
+          (isHub(r, c) ? edgeOfHub : outside).push({ x: x + off, z: cz, ry: Math.PI / 2 });
+          (isHub(r, c - 1) ? edgeOfHub : outside).push({ x: x - off, z: cz, ry: -Math.PI / 2 });
+        }
+      }
+      return { outside: shuffleArray(outside), edgeOfHub: shuffleArray(edgeOfHub) };
+    }
+
+    function pickSpreadFaces(pool, count, minDist = 6.2) {
+      const picked = [];
+      for (const f of pool) { if (picked.length >= count) break; if (picked.every(p => Math.hypot(p.x - f.x, p.z - f.z) >= minDist)) picked.push(f); }
+      for (const f of pool) { if (picked.length >= count) break; if (!picked.includes(f)) picked.push(f); }
+      return picked;
+    }
+
+    /* ================================================================
+       8. THREE.JS SCENE, SKY/WEATHER FX & WORLD BUILDER
+    ================================================================ */
+    const canvasEl = document.getElementById('maze-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.rotation.order = 'YXZ';
+    const worldGroup = new THREE.Group(); scene.add(worldGroup);
+
+    let mazeState = null, wallThemes = [], wallGrid = null, floorThemes = [], floorGrid = null;
+    let currentGradientSpec = initialGradientSpec, currentSky = null, skyGroup = null;
+    let weatherObj = null, weatherKind = null, firefliesObj = null, auroraMeshes = [], puddleRipples = [];
+    let lightningFlash = 0, nextLightningTime = 8;
+    let clickableMeshes = [], articleSlots = [], disposableAssets = [], hoveredMesh = null, activeRunToken = 0;
+
+    const player = { x: 0, z: 0, yaw: 0, pitch: 0.04, spawnX: 0, spawnZ: 0, spawnYaw: 0 };
+    const keys = {}, touchMove = { forward: false, back: false, left: false, right: false, turnLeft: false, turnRight: false };
+    let pointerLocked = false, isDragging = false, dragDist = 0, lastPX = 0, lastPY = 0;
+
+    const registerDisposable = item => { disposableAssets.push(item); return item; };
+
+    function clearWorld() {
+      closeCardModal();
+      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+      disposableAssets.forEach(a => { if (a && typeof a.dispose === 'function') try { a.dispose(); } catch {} });
+      disposableAssets = []; skyGroup = null; weatherObj = null; weatherKind = null; firefliesObj = null;
+      auroraMeshes = []; puddleRipples = []; clickableMeshes = []; articleSlots = []; hoveredMesh = null;
+    }
+
+    function buildSkyFX(sky, parent) {
+      if (sky.hasAurora && sky.auroraColors.length >= 2) {
+        const specs = [
+          { y: 34, z: -64, w: 124, h: 28, rx: 0.12, ry: 0.25 },
+          { y: 40, z: -48, w: 136, h: 25, rx: -0.08, ry: -0.35 },
+          { y: 31, z: 60, w: 118, h: 24, rx: 0.08, ry: Math.PI + 0.18 }
+        ];
+        specs.forEach((s, i) => {
+          const [c1, c2, c3] = [sky.auroraColors[i % sky.auroraColors.length], sky.auroraColors[(i + 1) % sky.auroraColors.length], sky.auroraColors[(i + 2) % sky.auroraColors.length]];
+          const mat = registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createAuroraTexture(c1, c2, c3)), transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+          const m = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(s.w, s.h)), mat);
+          m.position.set(0, s.y, s.z); m.rotation.set(s.rx, s.ry, 0); m.userData = { baseY: s.y, phase: i * 1.9 };
+          parent.add(m); auroraMeshes.push(m);
+        });
+      }
+
+      if (sky.hasRainbow && sky.rainbowColors.length >= 3) {
+        const ang = (sky.glowAzimuth * Math.PI * 2) + Math.PI + randRange(-0.5, 0.5), dist = 86;
+        const addArc = (sc, iR, al, rev) => {
+          const tex = registerDisposable(createRainbowTexture(sky.rainbowColors, iR, al, rev));
+          const mat = registerDisposable(new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, fog: false }));
+          const arc = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(sc, sc)), mat);
+          arc.position.set(Math.sin(ang) * dist, -4, Math.cos(ang) * dist);
+          arc.lookAt(0, -4, 0); parent.add(arc);
+        };
+        addArc(118, 0.78, sky.rainbowIsMoonbow ? 0.24 : randRange(0.32, 0.48), false);
+        if (sky.hasDoubleRainbow) addArc(136, 0.83, sky.rainbowIsMoonbow ? 0.14 : 0.20, true);
+      }
+
+      if (sky.hasPlanet) {
+        const cols = generateRandomPalette(2), ring = Math.random() < 0.65;
+        const ang = randRange(0, Math.PI * 2), dist = 94, sz = randRange(16, 28);
+        const pm = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(sz, sz)),
+          registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createPlanetTexture(cols[0], cols[1], ring)), transparent: true, depthWrite: false, fog: false })));
+        pm.position.set(Math.sin(ang) * dist, randRange(24, 48), Math.cos(ang) * dist);
+        pm.lookAt(0, 12, 0); parent.add(pm);
+      }
+
+      if (sky.hasRain) {
+        const cnt = sky.hasLightning ? 160 : 125, pos = new Float32Array(cnt * 6);
+        for (let i = 0; i < cnt; i++) {
+          const x = randRange(-17, 17), y = Math.random() * 14, z = randRange(-17, 17);
+          pos[i * 6] = x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = z; pos[i * 6 + 3] = x - 0.08; pos[i * 6 + 4] = y - 0.85; pos[i * 6 + 5] = z;
+        }
+        const g = registerDisposable(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        weatherObj = new THREE.LineSegments(g, registerDisposable(new THREE.LineBasicMaterial({ color: 0xcbe0f5, transparent: true, opacity: 0.45 })));
+        weatherKind = 'rain'; worldGroup.add(weatherObj);
+      } else if (sky.hasSnow) {
+        const cnt = 140, pos = new Float32Array(cnt * 3);
+        for (let i = 0; i < cnt; i++) { pos[i * 3] = randRange(-16, 16); pos[i * 3 + 1] = Math.random() * 14; pos[i * 3 + 2] = randRange(-16, 16); }
+        const g = registerDisposable(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        weatherObj = new THREE.Points(g, registerDisposable(new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, transparent: true, opacity: 0.86 })));
+        weatherKind = 'snow'; worldGroup.add(weatherObj);
+      }
+
+      if (sky.hasFireflies) {
+        const cnt = 55, pos = new Float32Array(cnt * 3);
+        for (let i = 0; i < cnt; i++) { pos[i * 3] = randRange(-WORLD_HALF, WORLD_HALF); pos[i * 3 + 1] = randRange(0.4, 2.8); pos[i * 3 + 2] = randRange(-WORLD_HALF, WORLD_HALF); }
+        const g = registerDisposable(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        firefliesObj = new THREE.Points(g, registerDisposable(new THREE.PointsMaterial({ color: pickRandom([0xffe680, 0x9effc2, 0xffd1dc]), size: 0.17, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })));
+        worldGroup.add(firefliesObj);
+      }
+    }
+
+    function buildHubPlaza(hubR, hubC, spawnYaw, isDark, runToken) {
+      const hg = new THREE.Group();
+      hg.position.set((hubC + 1) * CELL_SIZE - WORLD_HALF, 0, (hubR + 1) * CELL_SIZE - WORLD_HALF);
+      hg.rotation.y = spawnYaw; worldGroup.add(hg);
+      loadTransparentLogoMesh(hg, isDark, 3.85, -2.05, runToken);
+
+      const tag = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(5.6, 0.52)),
+        registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createTaglineTexture(isDark)), transparent: true, side: THREE.DoubleSide, depthWrite: false })));
+      tag.position.set(0, 2.48, -2.02); hg.add(tag);
+
+      const topGeo = registerDisposable(new THREE.PlaneGeometry(1.78, 0.39));
+      TOP_MENU_LINKS.forEach((nav, i) => {
+        const m = new THREE.Mesh(topGeo, registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createPillTexture(nav.title, true, null)), transparent: true, side: THREE.DoubleSide })));
+        m.position.set((i - 1) * 1.94, 1.92, -2.0);
+        m.userData = { interactive: true, ...normalizeWallItem({ kind: 'menu', type: 'link', title: nav.title, url: nav.url }) };
+        hg.add(m); clickableMeshes.push(m);
+      });
+
+      const sg = new THREE.Group(); sg.position.set(-3.65, 0, -0.35); sg.rotation.y = 0.62; hg.add(sg);
+      const sideGeo = registerDisposable(new THREE.PlaneGeometry(2.26, 0.42));
+      SIDE_MENU_LINKS.forEach((it, i) => {
+        const m = new THREE.Mesh(sideGeo, registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createPillTexture(it.title, false, it.icon)), transparent: true, side: THREE.DoubleSide })));
+        m.position.set(0, 2.75 - i * 0.49, 0);
+        m.userData = { interactive: true, ...normalizeWallItem({ kind: 'sidebar', type: 'link', title: it.title, url: it.url }) };
+        sg.add(m); clickableMeshes.push(m);
+      });
+
+      hg.updateMatrixWorld(true);
+      const sp = hg.localToWorld(new THREE.Vector3(0, EYE_HEIGHT, 3.65));
+      player.spawnX = player.x = sp.x; player.spawnZ = player.z = sp.z;
+      player.spawnYaw = player.yaw = spawnYaw; player.pitch = 0.04;
+    }
+
+    function buildWallCard(face, rawItem, runToken) {
+      const item = normalizeWallItem(rawItem), c = document.createElement('canvas'); c.width = 384; c.height = 240;
+      drawCardCanvas(c, item);
+      const tex = registerDisposable(new THREE.CanvasTexture(c));
+      const mesh = new THREE.Mesh(registerDisposable(new THREE.PlaneGeometry(2.85, 1.78)), registerDisposable(new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide })));
+      mesh.position.set(face.x, 1.76, face.z); mesh.rotation.y = face.ry;
+      mesh.userData = { interactive: true, ...item, canvas: c, tex, mediaImg: null };
+      worldGroup.add(mesh); clickableMeshes.push(mesh);
+
+      const previewSrc = item.mediaType === 'image' ? item.src : item.poster;
+      if (previewSrc) {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          if (runToken !== activeRunToken) return;
+          mesh.userData.mediaImg = img;
+          try { drawCardCanvas(c, mesh.userData); tex.needsUpdate = true; } catch {}
+        };
+        img.src = previewSrc;
+      }
+      return mesh;
+    }
+
+    function updateWallCard(mesh, title, url) {
+      if (!mesh || !mesh.userData) return;
+      mesh.userData.title = title; mesh.userData.url = url;
+      drawCardCanvas(mesh.userData.canvas, mesh.userData); mesh.userData.tex.needsUpdate = true;
+    }
+
+    function buildWorld(regenerateLayout) {
+      activeRunToken++;
+      const runToken = activeRunToken;
+      if (regenerateLayout || !mazeState) mazeState = generateEdgeMaze();
+
+      currentGradientSpec = createRandomGradientSpec();
+      currentSky = generateRandomSky();
+
+      // INDEPENDENT wall regions vs floor regions (separate counts & partition rules)
+      const wCount = getRandomInt(4, 7), fCount = getRandomInt(3, 6);
+      const partModes = ['bfs-maze', 'voronoi-euclid', 'voronoi-manhattan', 'weighted-blobs'];
+      wallThemes = Array.from({ length: wCount }, () => buildRandomWallTheme());
+      floorThemes = Array.from({ length: fCount }, () => buildRandomFloorTheme(currentSky));
+      wallGrid = partitionMazeRegions(mazeState, wCount, pickRandom(partModes));
+      floorGrid = partitionMazeRegions(mazeState, fCount, pickRandom(partModes));
+      const subGrid = computeSubFloorGrid(mazeState, floorGrid, floorThemes);
+      lightningFlash = 0;
+
+      clearWorld();
+      scene.fog = new THREE.FogExp2(currentSky.fog, currentSky.fogDens);
+
+      skyGroup = new THREE.Group(); worldGroup.add(skyGroup);
+      skyGroup.add(new THREE.Mesh(registerDisposable(new THREE.SphereGeometry(125, 32, 20)),
+        registerDisposable(new THREE.MeshBasicMaterial({ map: registerDisposable(createSkyTexture(currentSky)), side: THREE.BackSide, fog: false }))));
+      buildSkyFX(currentSky, skyGroup);
+
+      buildFloorsAndWalls(mazeState, wallGrid, wallThemes, floorGrid, floorThemes, subGrid);
+      buildZonedDividers(mazeState, wallGrid, wallThemes);
+      buildPuddles(mazeState, currentSky);
+      buildHubPlaza(mazeState.hubR, mazeState.hubC, mazeState.spawnYaw, currentSky.isDark, runToken);
+
+      const faceSets = collectCardFaces(mazeState);
+      const extraCount = Array.isArray(EXTRA_WALL_ITEMS) ? EXTRA_WALL_ITEMS.length : 0;
+      const faces = pickSpreadFaces([...faceSets.outside, ...faceSets.edgeOfHub], extraCount + MAX_MAIN_CARDS + MAX_ARTICLE_CARDS);
+      let fi = 0;
+
+      if (extraCount > 0) {
+        EXTRA_WALL_ITEMS.forEach(item => { if (faces[fi]) buildWallCard(faces[fi++], item, runToken); });
+      }
+      shuffleArray(mathLinks).slice(0, MAX_MAIN_CARDS).forEach(entry => {
+        if (!faces[fi]) return;
+        const isDyn = DYNAMIC_TITLES.has(entry.title);
+        buildWallCard(faces[fi++], {
+          kind: 'mathLink', type: 'link', title: entry.title,
+          url: isDyn ? generateDynamicUrl(entry.title, entry.url) : entry.url,
+          baseUrl: entry.url, isDynamic: isDyn
+        }, runToken);
+      });
+      for (let j = 0; j < MAX_ARTICLE_CARDS && faces[fi]; j++) {
+        articleSlots.push({ mesh: buildWallCard(faces[fi++], { kind: 'article', type: 'link', title: 'Fetching article…', url: '#' }, runToken), slotIndex: j });
+      }
+
+      loadWallArticles(runToken);
+      updateCamera(); drawMinimap();
+    }
+
+    /* ================================================================
+       9. ARTICLE LOADERS, COLLISION, MODAL (LINK/IMAGE/VIDEO) & MINIMAP
+    ================================================================ */
+    function assignFallbackArticle(slot, runToken) {
+      if (runToken !== activeRunToken) return;
+      if (Array.isArray(window.articleLinks) && window.articleLinks.length > 0) {
+        const pick = pickRandom(window.articleLinks);
+        if (pick && pick[0] && pick[1]) { updateWallCard(slot.mesh, pick[0], pick[1]); return; }
+      }
+      const fb = pickRandom(mathLinks), isDyn = DYNAMIC_TITLES.has(fb.title);
+      slot.mesh.userData.isDynamic = isDyn; slot.mesh.userData.baseUrl = fb.url;
+      updateWallCard(slot.mesh, fb.title, isDyn ? generateDynamicUrl(fb.title, fb.url) : fb.url);
+    }
+
+    function loadBloggerPostForWall(blogUrl, slot, runToken) {
+      const base = blogUrl.replace(/\/+$/, ''), tag = safeHostname(base);
+      const initCb = `mzI_${runToken}_${slot.slotIndex}`, postCb = `mzP_${runToken}_${slot.slotIndex}`;
+      let done = false;
+      const timer = setTimeout(() => { if (!done && runToken === activeRunToken) assignFallbackArticle(slot, runToken); }, 6000);
+      window[postCb] = json => {
+        if (runToken !== activeRunToken) return;
+        const e = json && json.feed && json.feed.entry && json.feed.entry[0];
+        if (!e) { clearTimeout(timer); assignFallbackArticle(slot, runToken); return; }
+        const alt = Array.isArray(e.link) && e.link.find(l => l.rel === 'alternate');
+        done = true; clearTimeout(timer);
+        updateWallCard(slot.mesh, (e.title && e.title.$t) || tag, (alt && alt.href) || base);
+      };
+      window[initCb] = json => {
+        if (runToken !== activeRunToken) return;
+        const total = json && json.feed && json.feed.openSearch$totalResults ? parseInt(json.feed.openSearch$totalResults.$t, 10) : NaN;
+        if (isNaN(total) || total < 1) { clearTimeout(timer); assignFallbackArticle(slot, runToken); return; }
+        appendJsonpScript(`${base}/feeds/posts/summary?alt=json-in-script&orderby=updated&start-index=${getRandomInt(1, total)}&max-results=1&callback=${postCb}`);
+      };
+      appendJsonpScript(`${base}/feeds/posts/summary?alt=json-in-script&max-results=0&callback=${initCb}`);
+    }
+
+    async function loadStackQuestionForWall(site, maxId, slot, runToken) {
+      for (let a = 0; a < 2; a++) {
+        if (runToken !== activeRunToken) return;
+        try {
+          const d = await fetchJSON(`https://api.stackexchange.com/2.3/questions/${1 + Math.floor(Math.random() * maxId)}?site=${site}`, 4200);
+          if (runToken !== activeRunToken) return;
+          if (d && Array.isArray(d.items) && d.items.length) { updateWallCard(slot.mesh, decodeHtmlEntities(d.items[0].title), d.items[0].link); return; }
+        } catch {}
+      }
+      assignFallbackArticle(slot, runToken);
+    }
+
+    async function loadWikipediaForWall(slot, runToken) {
+      let cat = getRandomWikiCategory(); try { cat = decodeURIComponent(cat); } catch {}
+      cat = cat.replace(/^Category:/i, '');
+      try {
+        const d = await fetchJSON(`https://en.wikipedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:${encodeURIComponent(cat)}&cmnamespace=0&cmlimit=120&format=json&origin=*`, 4200);
+        if (runToken !== activeRunToken) return;
+        const m = d && d.query && d.query.categorymembers;
+        if (Array.isArray(m) && m.length) { const ch = pickRandom(m); updateWallCard(slot.mesh, ch.title, `https://en.wikipedia.org/wiki/${encodeURIComponent(ch.title.replace(/ /g, '_'))}`); return; }
+      } catch {}
+      assignFallbackArticle(slot, runToken);
+    }
+
+    function loadWallArticles(runToken) {
+      const pool = (Array.isArray(window.articleLinks) && window.articleLinks.length) ? daftarweb : daftarweb.filter(x => x !== 'articleLinks');
+      articleSlots.forEach((slot, idx) => {
+        const ch = pickRandom(pool);
+        setTimeout(() => {
+          if (runToken !== activeRunToken) return;
+          if (ch === 'articleLinks') { const p = pickRandom(window.articleLinks); if (p && p[0] && p[1]) updateWallCard(slot.mesh, p[0], p[1]); else assignFallbackArticle(slot, runToken); }
+          else if (ch === 'stackexchange') loadStackQuestionForWall('math', maxIdStackExchange, slot, runToken);
+          else if (ch === 'mathoverflow') loadStackQuestionForWall('mathoverflow.net', maxIdMathOverflow, slot, runToken);
+          else if (ch === 'wikipedia') loadWikipediaForWall(slot, runToken);
+          else loadBloggerPostForWall(ch, slot, runToken);
+        }, idx * 240);
+      });
+    }
+
+    function isBlocked(x, z) {
+      if (!mazeState) return true;
+      const rSq = PLAYER_RADIUS * PLAYER_RADIUS;
+      if (Math.abs(x) > WORLD_HALF - PLAYER_RADIUS || Math.abs(z) > WORLD_HALF - PLAYER_RADIUS) return true;
+      const cr = clamp(Math.floor((z + WORLD_HALF) / CELL_SIZE), 0, GRID_SIZE - 1);
+      const cc = clamp(Math.floor((x + WORLD_HALF) / CELL_SIZE), 0, GRID_SIZE - 1);
+      for (let rr = Math.max(0, cr - 1); rr <= Math.min(GRID_SIZE, cr + 2); rr++) {
+        const ez = rr * CELL_SIZE - WORLD_HALF;
+        for (let c = Math.max(0, cc - 1); c <= Math.min(GRID_SIZE - 1, cc + 1); c++) {
+          if (!mazeState.hWalls[rr][c]) continue;
+          const x1 = c * CELL_SIZE - WORLD_HALF, cx = clamp(x, x1, x1 + CELL_SIZE);
+          if ((x - cx) ** 2 + (z - ez) ** 2 < rSq) return true;
+        }
+      }
+      for (let rr = Math.max(0, cr - 1); rr <= Math.min(GRID_SIZE - 1, cr + 1); rr++) {
+        const z1 = rr * CELL_SIZE - WORLD_HALF;
+        for (let c = Math.max(0, cc - 1); c <= Math.min(GRID_SIZE, cc + 2); c++) {
+          if (!mazeState.vWalls[rr][c]) continue;
+          const ex = c * CELL_SIZE - WORLD_HALF, cz = clamp(z, z1, z1 + CELL_SIZE);
+          if ((x - ex) ** 2 + (z - cz) ** 2 < rSq) return true;
+        }
+      }
+      return false;
+    }
+
+    function updateCamera() {
+      camera.position.set(player.x, EYE_HEIGHT, player.z);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+      if (skyGroup) skyGroup.position.set(player.x, 0, player.z);
+    }
+
+    const raycaster = new THREE.Raycaster(), centerNDC = new THREE.Vector2(0, 0);
+    const crosshairEl = document.getElementById('crosshair'), aimPromptEl = document.getElementById('aim-prompt');
+
+    function setCardHover(mesh, st) {
+      if (!mesh || !mesh.userData || !mesh.userData.canvas) return;
+      mesh.userData.hovered = st; drawCardCanvas(mesh.userData.canvas, mesh.userData); mesh.userData.tex.needsUpdate = true;
+    }
+
+    function updateAimHover() {
+      raycaster.setFromCamera(centerNDC, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      const nh = (hits.length > 0 && hits[0].distance < 13) ? hits[0].object : null;
+      if (hoveredMesh && hoveredMesh !== nh) setCardHover(hoveredMesh, false);
+      if (nh && nh !== hoveredMesh) setCardHover(nh, true);
+      hoveredMesh = nh;
+      crosshairEl.classList.toggle('active', Boolean(nh));
+      if (nh) { aimPromptEl.textContent = nh.userData.title || 'Open'; aimPromptEl.classList.add('visible'); }
+      else aimPromptEl.classList.remove('visible');
+    }
+
+    let activeModalData = null;
+    function openCardModal(data) {
+      if (pointerLocked && document.exitPointerLock) document.exitPointerLock();
+      if (data.isDynamic) {
+        data.url = generateDynamicUrl(data.title, data.baseUrl || data.url);
+        if (data.canvas && data.tex) { drawCardCanvas(data.canvas, data); data.tex.needsUpdate = true; }
+      }
+      activeModalData = data;
+      document.getElementById('modal-banner').style.background = (data.gradientSpec && data.gradientSpec.css) || currentGradientSpec.css;
+      document.getElementById('modal-title').textContent = data.title || 'Untitled';
+
+      const prev = document.getElementById('modal-preview'); prev.innerHTML = ''; prev.classList.remove('active');
+      if (data.mediaType === 'image' && data.src) {
+        const img = document.createElement('img'); img.src = data.src; img.alt = data.title || ''; prev.appendChild(img); prev.classList.add('active');
+      } else if (data.mediaType === 'video' && data.src) {
+        const yt = getYouTubeEmbedUrl(data.src);
+        if (yt) {
+          const fr = document.createElement('iframe'); fr.src = yt.embed; fr.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture'; fr.allowFullscreen = true;
+          prev.appendChild(fr);
+        } else {
+          const vid = document.createElement('video'); vid.src = data.src; vid.controls = true; vid.playsInline = true; if (data.poster) vid.poster = data.poster;
+          prev.appendChild(vid);
+        }
+        prev.classList.add('active');
+      }
+
+      const capEl = document.getElementById('modal-caption');
+      if (data.caption) { capEl.textContent = data.caption; capEl.style.display = 'block'; } else capEl.style.display = 'none';
+
+      const urlEl = document.getElementById('modal-url'), openA = document.getElementById('modal-open-link');
+      const showLink = data.url && data.url !== '#';
+      urlEl.textContent = showLink ? data.url : ''; urlEl.style.display = showLink ? 'block' : 'none';
+      openA.href = showLink ? data.url : '#'; openA.style.display = showLink ? 'inline-block' : 'none';
+      document.getElementById('modal-reroll-btn').style.display = data.isDynamic ? 'inline-block' : 'none';
+      document.getElementById('card-modal').classList.add('open');
+    }
+
+    function closeCardModal() {
+      const prev = document.getElementById('modal-preview');
+      if (prev) prev.innerHTML = '';
+      document.getElementById('card-modal').classList.remove('open'); activeModalData = null;
+    }
+
+    const minimapCanvas = document.getElementById('minimap'), minimapCtx = minimapCanvas.getContext('2d');
+    function drawMinimap() {
+      if (!mazeState) return;
+      const w = minimapCanvas.width, h = minimapCanvas.height, pad = 10, usable = w - pad * 2, cellPx = usable / GRID_SIZE;
+      minimapCtx.clearRect(0, 0, w, h); minimapCtx.fillStyle = 'rgba(12,9,24,0.88)'; minimapCtx.fillRect(0, 0, w, h);
+      if (floorGrid && floorThemes.length) {
+        for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) {
+          minimapCtx.fillStyle = floorThemes[floorGrid[r][c]].mapColor || 'rgba(255,255,255,0.14)';
+          minimapCtx.fillRect(pad + c * cellPx, pad + r * cellPx, cellPx + 0.5, cellPx + 0.5);
+        }
+      }
+      minimapCtx.lineWidth = 3.2; minimapCtx.lineCap = 'square';
+      for (let r = 0; r <= GRID_SIZE; r++) for (let c = 0; c < GRID_SIZE; c++) if (mazeState.hWalls[r][c]) {
+        const zi = wallGrid[r < GRID_SIZE ? r : r - 1][c];
+        minimapCtx.strokeStyle = wallThemes[zi] ? wallThemes[zi].mapColor : '#fff';
+        minimapCtx.beginPath(); minimapCtx.moveTo(pad + c * cellPx, pad + r * cellPx); minimapCtx.lineTo(pad + (c + 1) * cellPx, pad + r * cellPx); minimapCtx.stroke();
+      }
+      for (let r = 0; r < GRID_SIZE; r++) for (let c = 0; c <= GRID_SIZE; c++) if (mazeState.vWalls[r][c]) {
+        const zi = wallGrid[r][c < GRID_SIZE ? c : c - 1];
+        minimapCtx.strokeStyle = wallThemes[zi] ? wallThemes[zi].mapColor : '#fff';
+        minimapCtx.beginPath(); minimapCtx.moveTo(pad + c * cellPx, pad + r * cellPx); minimapCtx.lineTo(pad + c * cellPx, pad + (r + 1) * cellPx); minimapCtx.stroke();
+      }
+      const px = pad + ((player.x + WORLD_HALF) / (GRID_SIZE * CELL_SIZE)) * usable, pz = pad + ((player.z + WORLD_HALF) / (GRID_SIZE * CELL_SIZE)) * usable;
+      const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+      minimapCtx.fillStyle = '#ff477e'; minimapCtx.beginPath(); minimapCtx.moveTo(px + fx * 10, pz + fz * 10);
+      minimapCtx.lineTo(px - fx * 6 - fz * 5.5, pz - fz * 6 + fx * 5.5); minimapCtx.lineTo(px - fx * 6 + fz * 5.5, pz - fz * 6 - fx * 5.5); minimapCtx.closePath(); minimapCtx.fill();
+    }
+
+    /* ================================================================
+       10. INPUT HANDLERS & CONTROLS
+    ================================================================ */
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Escape') { closeCardModal(); return; }
+      if (document.getElementById('card-modal').classList.contains('open')) return;
+      keys[e.code] = true;
+      if (e.code === 'KeyE' || e.code === 'Enter') { if (hoveredMesh && hoveredMesh.userData) openCardModal(hoveredMesh.userData); }
+      else if (e.code === 'KeyH') returnToHub();
+      else if (e.code === 'KeyM') toggleMinimap();
+      else if (e.code === 'KeyL' && canvasEl.requestPointerLock) canvasEl.requestPointerLock();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === canvasEl; });
+    window.addEventListener('mousemove', e => {
+      if (pointerLocked) {
+        player.yaw -= e.movementX * 0.0024; player.pitch = clamp(player.pitch - e.movementY * 0.0022, -0.78, 0.92);
+      } else if (isDragging) {
+        const dx = e.clientX - lastPX, dy = e.clientY - lastPY; lastPX = e.clientX; lastPY = e.clientY; dragDist += Math.hypot(dx, dy);
+        player.yaw += dx * 0.0046; player.pitch = clamp(player.pitch + dy * 0.0036, -0.78, 0.92);
+      }
+    });
+
+    canvasEl.addEventListener('pointerdown', e => {
+      if (document.getElementById('card-modal').classList.contains('open') || pointerLocked) return;
+      isDragging = true; dragDist = 0; lastPX = e.clientX; lastPY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging || pointerLocked || e.pointerType === 'mouse') return;
+      const dx = e.clientX - lastPX, dy = e.clientY - lastPY; lastPX = e.clientX; lastPY = e.clientY; dragDist += Math.hypot(dx, dy);
+      player.yaw += dx * 0.0052; player.pitch = clamp(player.pitch + dy * 0.0042, -0.78, 0.92);
+    });
+    window.addEventListener('pointerup', e => {
+      if (pointerLocked && e.target === canvasEl && e.button === 0) { if (hoveredMesh && hoveredMesh.userData) openCardModal(hoveredMesh.userData); return; }
+      if (!isDragging) return;
+      const wasTap = dragDist < 8; isDragging = false;
+      if (wasTap && e.target === canvasEl && !document.getElementById('card-modal').classList.contains('open')) {
+        const ndc = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        const hits = raycaster.intersectObjects(clickableMeshes, false);
+        if (hits.length > 0 && hits[0].distance < 16) openCardModal(hits[0].object.userData);
+      }
+    });
+
+    document.querySelectorAll('#touch-pad button[data-move]').forEach(btn => {
+      const act = btn.dataset.move;
+      const set = val => e => { e.preventDefault(); e.stopPropagation(); touchMove[act] = val; btn.classList.toggle('pressed', val); };
+      btn.addEventListener('pointerdown', set(true)); btn.addEventListener('pointerup', set(false));
+      btn.addEventListener('pointercancel', set(false)); btn.addEventListener('pointerleave', set(false));
+    });
+
+    const returnToHub = () => { player.x = player.spawnX; player.z = player.spawnZ; player.yaw = player.spawnYaw; player.pitch = 0.04; };
+    const toggleMinimap = () => document.getElementById('minimap-wrap').classList.toggle('hidden');
+
+    document.getElementById('home-btn').addEventListener('click', returnToHub);
+    document.getElementById('pointer-lock-btn').addEventListener('click', () => { if (canvasEl.requestPointerLock) canvasEl.requestPointerLock(); });
+    document.getElementById('new-maze-btn').addEventListener('click', () => buildWorld(true));
+    document.getElementById('map-toggle-btn').addEventListener('click', toggleMinimap);
+    document.getElementById('modal-close-btn').addEventListener('click', closeCardModal);
+    document.getElementById('card-modal').addEventListener('click', e => { if (e.target.id === 'card-modal') closeCardModal(); });
+    document.getElementById('modal-reroll-btn').addEventListener('click', () => {
+      if (!activeModalData || !activeModalData.isDynamic) return;
+      activeModalData.url = generateDynamicUrl(activeModalData.title, activeModalData.baseUrl || activeModalData.url);
+      document.getElementById('modal-url').textContent = activeModalData.url;
+      document.getElementById('modal-open-link').href = activeModalData.url;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    /* ================================================================
+       11. STARTUP & ANIMATION LOOP
+    ================================================================ */
+    buildWorld(true);
+    refreshLatestQuestionIds();
+
+    let lastTime = performance.now(), minimapTick = 0, hoverTick = 0;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+      const t = now * 0.001;
+
+      if (!document.getElementById('card-modal').classList.contains('open')) {
+        if (keys.KeyQ || touchMove.turnLeft) player.yaw += 1.9 * dt;
+        if (keys.KeyR || touchMove.turnRight) player.yaw -= 1.9 * dt;
+        const f = (keys.KeyW || keys.ArrowUp || touchMove.forward ? 1 : 0) - (keys.KeyS || keys.ArrowDown || touchMove.back ? 1 : 0);
+        const s = (keys.KeyD || keys.ArrowRight || touchMove.right ? 1 : 0) - (keys.KeyA || keys.ArrowLeft || touchMove.left ? 1 : 0);
+        if (f || s) {
+          const spd = 6.2 * dt / Math.hypot(f, s);
+          const dx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) * spd;
+          const dz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * s) * spd;
+          if (!isBlocked(player.x + dx, player.z)) player.x += dx;
+          if (!isBlocked(player.x, player.z + dz)) player.z += dz;
+        }
+      }
+
+      if (weatherObj) {
+        const attr = weatherObj.geometry.attributes.position, a = attr.array;
+        if (weatherKind === 'rain') {
+          weatherObj.position.set(player.x, 0, player.z);
+          for (let i = 0; i < a.length; i += 6) {
+            a[i + 1] -= 15.5 * dt; a[i + 4] -= 15.5 * dt;
+            if (a[i + 1] < 0) { const ny = 12 + Math.random() * 4; a[i + 1] = ny; a[i + 4] = ny - 0.85; }
+          }
+        } else {
+          weatherObj.position.set(player.x, 0, player.z);
+          for (let i = 0; i < a.length; i += 3) {
+            a[i + 1] -= 1.95 * dt; a[i] += Math.sin(t + i) * 0.35 * dt;
+            if (a[i + 1] < 0) a[i + 1] = 13 + Math.random() * 3;
+          }
+        }
+        attr.needsUpdate = true;
+      }
+
+      if (firefliesObj) {
+        const attr = firefliesObj.geometry.attributes.position, a = attr.array;
+        for (let i = 0; i < a.length; i += 3) {
+          a[i] += Math.sin(t * 0.9 + i) * 0.25 * dt; a[i + 1] += Math.cos(t * 1.1 + i * 0.3) * 0.16 * dt;
+          if (a[i + 1] < 0.35) a[i + 1] = 0.35; if (a[i + 1] > 3.1) a[i + 1] = 3.1;
+        }
+        attr.needsUpdate = true;
+      }
+
+      for (let i = 0; i < auroraMeshes.length; i++) {
+        const m = auroraMeshes[i];
+        m.position.y = m.userData.baseY + Math.sin(t * 0.24 + m.userData.phase) * 2.2;
+        m.material.opacity = 0.56 + 0.22 * Math.sin(t * 0.34 + m.userData.phase);
+      }
+
+      for (let i = 0; i < puddleRipples.length; i++) {
+        const r = puddleRipples[i], p = (t * 0.95 + r.userData.phase) % 1.4, sc = 0.3 + p * 1.85;
+        r.scale.set(sc, sc, 1); r.material.opacity = (1 - p / 1.4) * 0.42;
+      }
+
+      if (currentSky && currentSky.hasLightning && scene.fog) {
+        if (t > nextLightningTime) { lightningFlash = 1; nextLightningTime = t + randRange(5, 11); }
+        if (lightningFlash > 0) {
+          lightningFlash = Math.max(0, lightningFlash - dt * 3.2);
+          scene.fog.color.setHex(currentSky.fog).lerp(new THREE.Color(0xeef6ff), lightningFlash * 0.72);
+        }
+      }
+
+      updateCamera();
+      hoverTick += dt; if (hoverTick > 0.08) { hoverTick = 0; updateAimHover(); }
+      minimapTick += dt; if (minimapTick > 0.12) { minimapTick = 0; drawMinimap(); }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
